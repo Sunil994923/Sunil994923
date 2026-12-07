@@ -187,50 +187,52 @@ def surface(w: float, h: float, rx: int = 16) -> str:
 
 # ---------------------------------------------------------------- hero
 
+def _edge(amp: float, phase: float, base: float, w: int, length: float = 520) -> str:
+    """Wavy bottom edge, right to left, for closing a banner path."""
+    return " ".join(f"L{x},{base + amp * math.sin(2 * math.pi * x / length + phase):.1f}" for x in range(w, -1, -10))
+
+
 def hero() -> str:
-    w, h = 1000, 230
-    css, typed = _typer(74, 186, 17, "url(#tyg)", "#67E8F9")
+    """Gradient banner with a wavy bottom edge, centred name and title; typing line below it."""
+    w, bh, h = 1000, 210, 290
+    banner_a = f"M0,0 H{w} " + _edge(10, 0, bh - 22, w) + " Z"
+    banner_b = f"M0,0 H{w} " + _edge(10, math.pi, bh - 22, w) + " Z"
+    veil_a = f"M{w},{bh} L0,{bh} " + " ".join(
+        f"L{x},{bh - 40 + 9 * math.sin(2 * math.pi * x / 430 + 1.2):.1f}" for x in range(0, w + 1, 10)) + " Z"
+    veil_b = f"M{w},{bh} L0,{bh} " + " ".join(
+        f"L{x},{bh - 40 + 9 * math.sin(2 * math.pi * x / 430 + 1.2 + math.pi):.1f}" for x in range(0, w + 1, 10)) + " Z"
+    css, typed = _typer(4, 262, 26, "#6366F1", "#6366F1", period=20)
     body = f"""
   <defs>
-    {ACCENT_LINE}
-    <linearGradient id="tyg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#E6EDF3"/><stop offset=".6" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#818CF8"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#F0ABFC"/>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="0">
+      <stop offset="0" stop-color="#6366F1"><animate attributeName="stop-color" values="#6366F1;#0891B2;#6366F1" dur="12s" repeatCount="indefinite"/></stop>
+      <stop offset=".5" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#C026D3"><animate attributeName="stop-color" values="#C026D3;#6366F1;#C026D3" dur="12s" repeatCount="indefinite"/></stop>
     </linearGradient>
   </defs>
   <style>
-    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
-    .pulse {{ animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
-    .spin {{ animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }}
-    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
-    @keyframes pulse {{ 0% {{ transform: scale(1); opacity: .8; }} 100% {{ transform: scale(2.6); opacity: 0; }} }}
-    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
+    .rise {{ animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: none; }} }}
     {css}
     {REDUCED}
   </style>
-  {surface(w, h)}
-  <text class="rise" x="48" y="64" font-family="{MONO}" font-size="14" fill="#8B949E">// hello, I'm</text>
-  <text class="rise" style="animation-delay:.1s" x="46" y="118" font-family="{FONT}" font-size="52" font-weight="800"
-        fill="#F0F6FC" letter-spacing="-1">Sunil Kumar</text>
-  <text class="rise" style="animation-delay:.2s" x="48" y="150" font-family="{FONT}" font-size="19" font-weight="600"
-        fill="#C9D1D9">Backend · Integration · Data Engineer</text>
-  <text x="48" y="186" font-family="{MONO}" font-size="17" fill="#22D3EE">›</text>
-  {typed}
-  <g class="rise" style="animation-delay:.3s">
-    <circle class="pulse" cx="{w - 196}" cy="58" r="4.5" fill="none" stroke="#3FB950"/>
-    <circle cx="{w - 196}" cy="58" r="4.5" fill="#3FB950"/>
-    <text x="{w - 182}" y="63" font-family="{MONO}" font-size="13" fill="#3FB950">open to new roles</text>
-  </g>
-  <g class="rise" style="animation-delay:.35s">
-    <circle class="spin" cx="{w - 120}" cy="140" r="50" fill="none" stroke="url(#ring)" stroke-width="2"
-            stroke-dasharray="210 105" stroke-linecap="round"/>
-    <circle cx="{w - 120}" cy="140" r="40" fill="#161B22" stroke="#30363D"/>
-    <text x="{w - 120}" y="152" text-anchor="middle" font-family="{FONT}" font-size="32" font-weight="800"
-          fill="url(#ring)">SK</text>
-  </g>"""
-    return svg(w, h, "Sunil Kumar, Backend, Integration and Data Engineer", body)
+  <path d="{banner_a}" fill="url(#bg)">
+    <animate attributeName="d" values="{banner_a};{banner_b};{banner_a}" dur="10s" repeatCount="indefinite"
+             calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+  </path>
+  <clipPath id="bclip"><path d="{banner_a}">
+    <animate attributeName="d" values="{banner_a};{banner_b};{banner_a}" dur="10s" repeatCount="indefinite"
+             calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path></clipPath>
+  <path clip-path="url(#bclip)" d="{veil_a}" fill="#ffffff" fill-opacity=".22">
+    <animate attributeName="d" values="{veil_a};{veil_b};{veil_a}" dur="8s" repeatCount="indefinite"
+             calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+  </path>
+  <text class="rise" x="{w / 2}" y="98" text-anchor="middle" font-family="{FONT}" font-size="50" font-weight="700"
+        fill="#ffffff" letter-spacing="-.5">Sunil Kumar Thadapaneni</text>
+  <text class="rise" style="animation-delay:.2s" x="{w / 2}" y="140" text-anchor="middle" font-family="{FONT}"
+        font-size="21" font-weight="600" fill="#ffffff" fill-opacity=".92">Software Engineer</text>
+  {typed}"""
+    return svg(w, h, "Sunil Kumar Thadapaneni, Software Engineer", body)
 
 
 # ---------------------------------------------------------------- buttons and certifications

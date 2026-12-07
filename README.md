@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Sunil Kumar, Backend, Integration and Data Engineer. Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro." width="100%" />
+  <img src="assets/hero.svg" alt="Sunil Kumar Thadapaneni, Software Engineer. Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro." width="100%" />
 </p>
 
 <p align="center">
