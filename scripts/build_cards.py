@@ -1,10 +1,11 @@
-"""Build the animated, glass-style SVG cards used by the profile README.
+"""Build the animated SVG sections used by the profile README.
 
 Reads aggregate numbers from the GitHub GraphQL API (private repositories
 included, when the token can see them) and writes:
 
-    assets/hero.svg        header card
-    assets/typing.svg      terminal typing line
+    assets/hero.svg        header: name, role, typing line
+    assets/connect.svg     LinkedIn button
+    assets/certs.svg       certification cards
     assets/tech.svg        tech stack with logos (scripts/icons.json, simple-icons, CC0)
     assets/dashboard.svg   editor-window stats + language donut
     assets/projects.svg    bento grid of selected projects
@@ -108,79 +109,6 @@ def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
 
 
-def defs_common(uid: str) -> str:
-    """Gradients, blur filter and animations shared by all cards."""
-    return f"""
-  <defs>
-    <linearGradient id="{uid}-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B1023"/>
-      <stop offset="1" stop-color="#111a33"/>
-    </linearGradient>
-    <linearGradient id="{uid}-edge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
-      <stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity=".25"/>
-    </linearGradient>
-    <linearGradient id="{uid}-text" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#A5B4FC"/>
-      <stop offset=".5" stop-color="#67E8F9"/>
-      <stop offset="1" stop-color="#F0ABFC"/>
-    </linearGradient>
-    <linearGradient id="{uid}-shine" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#fff" stop-opacity=".09"/>
-      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="{uid}-blur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="38"/>
-    </filter>
-  </defs>
-  <style>
-    .blob {{ animation: float 14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }}
-    .b2 {{ animation-duration: 18s; animation-delay: -6s; }}
-    .b3 {{ animation-duration: 22s; animation-delay: -11s; }}
-    .shine {{ animation: shine 7s ease-in-out infinite; }}
-    .rise {{ animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }}
-    @keyframes float {{
-      0%   {{ transform: translate(0,0) scale(1); }}
-      50%  {{ transform: translate(40px,-25px) scale(1.15); }}
-      100% {{ transform: translate(-30px,20px) scale(.92); }}
-    }}
-    @keyframes shine {{ 0%,55% {{ transform: translateX(-120%); }} 100% {{ transform: translateX(220%); }} }}
-    @keyframes rise  {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: none; }} }}
-    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
-  </style>"""
-
-
-def backdrop(uid: str, w: int, h: int, blobs: list[tuple[int, int, int, str]]) -> str:
-    circles = "\n".join(
-        f'    <circle class="blob b{i % 3 + 1}" cx="{x}" cy="{y}" r="{r}" fill="{c}" opacity=".55"/>'
-        for i, (x, y, r, c) in enumerate(blobs)
-    )
-    return f"""
-  <clipPath id="{uid}-clip"><rect width="{w}" height="{h}" rx="22"/></clipPath>
-  <g clip-path="url(#{uid}-clip)">
-    <rect width="{w}" height="{h}" fill="url(#{uid}-bg)"/>
-    <g filter="url(#{uid}-blur)">
-{circles}
-    </g>
-  </g>"""
-
-
-def glass(uid: str, x: float, y: float, w: float, h: float, rx: int = 18, shine: bool = True) -> str:
-    sid = f"{uid}-g{int(x)}{int(y)}"
-    sweep = (
-        f'<clipPath id="{sid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>'
-        f'<g clip-path="url(#{sid})"><rect class="shine" x="{x}" y="{y}" width="{w * 0.45}" height="{h}" '
-        f'fill="url(#{uid}-shine)" transform="skewX(-18)"/></g>'
-        if shine else ""
-    )
-    return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="#ffffff" fill-opacity=".06" '
-        f'stroke="url(#{uid}-edge)" stroke-width="1.2"/>{sweep}'
-    )
-
-
 def svg(w: int, h: int, title: str, body: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
@@ -188,85 +116,178 @@ def svg(w: int, h: int, title: str, body: str) -> str:
     )
 
 
+# ---------------------------------------------------------------- shared: typing effect
+
+TYPING_LINES = [
+    "Enterprise integrations with Camel, webMethods & Kafka",
+    "REST APIs that retry safely and never lose data",
+    "Data pipelines: Airbyte → dbt → Snowflake",
+    "Test automation with Playwright & Maestro",
+]
+
+LINKEDIN = "https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"
+LINKEDIN_PATH = ("M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9"
+                 "h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 "
+                 "0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 "
+                 "2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 "
+                 "24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z")
+
+
+def _typer(x0: float, base: float, size: float, fill: str, cursor: str, period: int = 18) -> tuple[str, str]:
+    """Type, hold and delete each line of TYPING_LINES in turn. Returns (css, svg)."""
+    cw = size * 0.6
+    slot = 100 / len(TYPING_LINES)
+    css, out = [], []
+    for i, text in enumerate(TYPING_LINES):
+        L = len(text)
+        s0 = i * slot
+        typed, hold, gone = s0 + slot * 0.42, s0 + slot * 0.86, s0 + slot * 0.97
+        st = f"animation-timing-function: steps({L}, end);"
+        clip = (f"0% {{ transform: scaleX(0); }} {s0:.2f}% {{ transform: scaleX(0); {st} }} "
+                f"{typed:.2f}% {{ transform: scaleX(1); }} {hold:.2f}% {{ transform: scaleX(1); {st} }} "
+                f"{gone:.2f}%, 100% {{ transform: scaleX(0); }}")
+        end = f"translateX({L * cw:.1f}px)"
+        cur = ("0% { transform: translateX(0); opacity: 0; } "
+               + (f"{s0 - 0.01:.2f}% {{ transform: translateX(0); opacity: 0; }} " if i else "")
+               + f"{s0:.2f}% {{ transform: translateX(0); opacity: 1; {st} }} "
+               f"{typed:.2f}% {{ transform: {end}; opacity: 1; }} {hold:.2f}% {{ transform: {end}; opacity: 1; {st} }} "
+               f"{gone:.2f}% {{ transform: translateX(0); opacity: 1; }} "
+               f"{min(gone + 0.01, 100):.2f}%, 100% {{ transform: translateX(0); opacity: 0; }}")
+        css.append(f"@keyframes clip{i} {{ {clip} }} @keyframes cur{i} {{ {cur} }} "
+                   f".c{i} {{ transform-box: fill-box; transform-origin: left; animation: clip{i} {period}s infinite both; }} "
+                   f".k{i} {{ animation: cur{i} {period}s infinite both; }}")
+        dclip = "" if i == 0 else ' style="transform: scaleX(0)"'
+        dcur = f' style="transform: {end}"' if i == 0 else ' style="opacity: 0"'
+        out.append(
+            f'<clipPath id="ty{i}"><rect class="c{i}" x="{x0}" y="{base - size}" width="{L * cw + 2:.1f}" '
+            f'height="{size * 1.6:.0f}"{dclip}/></clipPath>'
+            f'<text clip-path="url(#ty{i})" x="{x0}" y="{base}" font-family="{MONO}" font-size="{size}" '
+            f'textLength="{L * cw:.1f}" lengthAdjust="spacingAndGlyphs" fill="{fill}">{esc(text)}</text>'
+            f'<g class="k{i}"{dcur}><rect class="blink" x="{x0 + 2}" y="{base - size * .85:.1f}" width="{size * .55:.1f}" '
+            f'height="{size * 1.1:.1f}" fill="{cursor}"/></g>'
+        )
+    css.append(".blink { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } }")
+    return " ".join(css), "".join(out)
+
+
+ACCENT_LINE = """<linearGradient id="acc" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="500" y2="0" spreadMethod="reflect">
+      <stop offset="0" stop-color="#818CF8"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#F0ABFC"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="1000 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>"""
+
+REDUCED = "@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }"
+
+
+def surface(w: float, h: float, rx: int = 16) -> str:
+    """The shared card surface: GitHub-dark fill, hairline border, animated accent line on top."""
+    return (f'<clipPath id="surf"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+            f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="{rx}" fill="#0D1117" stroke="#30363D"/>'
+            f'<rect clip-path="url(#surf)" width="{w}" height="2" fill="url(#acc)"/>')
+
+
 # ---------------------------------------------------------------- hero
 
 def hero() -> str:
-    uid, w, h = "hero", 1000, 250
-
-    # integration flow on the right: REST -> Kafka -> Camel -> Snowflake
-    nodes = [("REST", 680, 62), ("Kafka", 880, 98), ("Camel", 690, 160), ("Snowflake", 875, 196)]
-    paths = []
-    for n, (a, b) in enumerate([(0, 1), (1, 2), (2, 3)]):
-        (_, x1, y1), (_, x2, y2) = nodes[a], nodes[b]
-        d = f"M{x1},{y1} C{(x1 + x2) / 2},{y1} {(x1 + x2) / 2},{y2} {x2},{y2}"
-        paths.append(
-            f'<path d="{d}" fill="none" stroke="#67E8F9" stroke-opacity=".18" stroke-width="2"/>'
-            f'<path class="flow" d="{d}" fill="none" stroke="url(#{uid}-text)" stroke-width="2.2" '
-            f'stroke-linecap="round" stroke-dasharray="6 14" style="animation-delay:{-n * 0.6}s"/>'
-            f'<circle r="4.5" fill="#F0ABFC" filter="url(#{uid}-glow)"><animateMotion dur="3s" begin="-{n * 0.9}s" '
-            f'repeatCount="indefinite" path="{d}"/></circle>'
-        )
-    node_svg = []
-    for i, (label, nx, ny) in enumerate(nodes):
-        nw = 28 + len(label) * 8
-        node_svg.append(
-            f'<g class="rise" style="animation-delay:{0.4 + i * 0.15:.2f}s">'
-            f'<circle class="pulse" cx="{nx}" cy="{ny}" r="18" fill="none" stroke="#67E8F9" stroke-opacity=".5" '
-            f'style="animation-delay:{-i * 0.7:.1f}s"/>'
-            f'<rect x="{nx - nw / 2:.0f}" y="{ny - 15}" width="{nw:.0f}" height="30" rx="10" fill="#0F172A" '
-            f'fill-opacity=".8" stroke="url(#{uid}-edge)"/>'
-            f'<text x="{nx}" y="{ny + 5}" text-anchor="middle" font-family="{MONO}" font-size="13" '
-            f'fill="#E0F2FE">{esc(label)}</text></g>'
-        )
-
-    body = defs_common(uid) + f"""
+    w, h = 1000, 230
+    css, typed = _typer(74, 186, 17, "url(#tyg)", "#67E8F9")
+    body = f"""
   <defs>
-    <linearGradient id="{uid}-shimmer" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="420" y2="0" spreadMethod="reflect">
-      <stop offset="0" stop-color="#A5B4FC"/>
-      <stop offset=".35" stop-color="#67E8F9"/>
-      <stop offset=".55" stop-color="#ffffff"/>
-      <stop offset=".75" stop-color="#F0ABFC"/>
-      <stop offset="1" stop-color="#A5B4FC"/>
-      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="840 0" dur="7s" repeatCount="indefinite"/>
+    {ACCENT_LINE}
+    <linearGradient id="tyg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E6EDF3"/><stop offset=".6" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
     </linearGradient>
-    <linearGradient id="{uid}-border" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#818CF8"><animate attributeName="stop-color" values="#818CF8;#22D3EE;#E879F9;#818CF8" dur="8s" repeatCount="indefinite"/></stop>
-      <stop offset=".5" stop-color="#ffffff" stop-opacity=".06"/>
-      <stop offset="1" stop-color="#22D3EE"><animate attributeName="stop-color" values="#22D3EE;#E879F9;#818CF8;#22D3EE" dur="8s" repeatCount="indefinite"/></stop>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#818CF8"/><stop offset=".5" stop-color="#22D3EE"/><stop offset="1" stop-color="#F0ABFC"/>
     </linearGradient>
-    <pattern id="{uid}-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity=".07"/>
-      <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="22 22" dur="6s" repeatCount="indefinite"/>
-    </pattern>
-    <filter id="{uid}-glow" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
   <style>
-    .flow {{ animation: dash 1.6s linear infinite; }}
-    .pulse {{ animation: pulse 2.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
-    .ring {{ animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
-    @keyframes dash  {{ to {{ stroke-dashoffset: -40; }} }}
-    @keyframes pulse {{ 0% {{ transform: scale(.7); opacity: .9; }} 100% {{ transform: scale(2.2); opacity: 0; }} }}
-  </style>""" + backdrop(uid, w, h, [(120, 30, 130, "#4F46E5"), (560, 270, 150, "#0891B2"),
-                                    (940, 20, 120, "#C026D3"), (340, 150, 90, "#2563EB")]) + f"""
-  <rect x="0" y="0" width="{w}" height="{h}" rx="22" fill="url(#{uid}-dots)"/>
-  <rect x="20" y="20" width="{w - 40}" height="{h - 40}" rx="20" fill="#ffffff" fill-opacity=".05"
-        stroke="url(#{uid}-border)" stroke-width="1.6"/>
-  <g class="rise" style="animation-delay:.1s">
-    <rect x="54" y="48" width="168" height="28" rx="14" fill="#22C55E" fill-opacity=".12" stroke="#4ADE80" stroke-opacity=".35"/>
-    <circle class="ring" cx="72" cy="62" r="4.5" fill="none" stroke="#4ADE80"/>
-    <circle cx="72" cy="62" r="4.5" fill="#4ADE80"/>
-    <text x="86" y="67" font-family="{FONT}" font-size="13" font-weight="600" fill="#BBF7D0">Open to new roles</text>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    .pulse {{ animation: pulse 2s ease-out infinite; transform-box: fill-box; transform-origin: center; }}
+    .spin {{ animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+    @keyframes pulse {{ 0% {{ transform: scale(1); opacity: .8; }} 100% {{ transform: scale(2.6); opacity: 0; }} }}
+    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
+    {css}
+    {REDUCED}
+  </style>
+  {surface(w, h)}
+  <text class="rise" x="48" y="64" font-family="{MONO}" font-size="14" fill="#8B949E">// hello, I'm</text>
+  <text class="rise" style="animation-delay:.1s" x="46" y="118" font-family="{FONT}" font-size="52" font-weight="800"
+        fill="#F0F6FC" letter-spacing="-1">Sunil Kumar</text>
+  <text class="rise" style="animation-delay:.2s" x="48" y="150" font-family="{FONT}" font-size="19" font-weight="600"
+        fill="#C9D1D9">Backend · Integration · Data Engineer</text>
+  <text x="48" y="186" font-family="{MONO}" font-size="17" fill="#22D3EE">›</text>
+  {typed}
+  <g class="rise" style="animation-delay:.3s">
+    <circle class="pulse" cx="{w - 196}" cy="58" r="4.5" fill="none" stroke="#3FB950"/>
+    <circle cx="{w - 196}" cy="58" r="4.5" fill="#3FB950"/>
+    <text x="{w - 182}" y="63" font-family="{MONO}" font-size="13" fill="#3FB950">open to new roles</text>
   </g>
-  <text class="rise" style="animation-delay:.25s" x="52" y="140" font-family="{FONT}" font-size="58" font-weight="800"
-        fill="url(#{uid}-shimmer)" letter-spacing="-1">Sunil Kumar</text>
-  <text class="rise" style="animation-delay:.45s" x="55" y="176" font-family="{FONT}" font-size="20" font-weight="600"
-        fill="#F1F5F9">Backend · Integration · Data Engineer</text>
-  <text class="rise" style="animation-delay:.6s" x="55" y="203" font-family="{FONT}" font-size="14.5"
-        fill="#94A3B8">Building reliable APIs, event-driven integrations and data pipelines.</text>
-  <g>{''.join(paths)}{''.join(node_svg)}</g>"""
+  <g class="rise" style="animation-delay:.35s">
+    <circle class="spin" cx="{w - 120}" cy="140" r="50" fill="none" stroke="url(#ring)" stroke-width="2"
+            stroke-dasharray="210 105" stroke-linecap="round"/>
+    <circle cx="{w - 120}" cy="140" r="40" fill="#161B22" stroke="#30363D"/>
+    <text x="{w - 120}" y="152" text-anchor="middle" font-family="{FONT}" font-size="32" font-weight="800"
+          fill="url(#ring)">SK</text>
+  </g>"""
     return svg(w, h, "Sunil Kumar, Backend, Integration and Data Engineer", body)
+
+
+# ---------------------------------------------------------------- buttons and certifications
+
+def connect_button() -> str:
+    w, h = 250, 46
+    body = f"""
+  <defs>{ACCENT_LINE}</defs>
+  <style>
+    .nudge {{ animation: nudge 1.6s ease-in-out infinite; }}
+    @keyframes nudge {{ 50% {{ transform: translateX(4px); }} }}
+    {REDUCED}
+  </style>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{(h - 2) / 2}" fill="#0D1117" stroke="url(#acc)" stroke-width="1.5"/>
+  <g transform="translate(22,14) scale(.75)"><path d="{LINKEDIN_PATH}" fill="#58A6FF"/></g>
+  <text x="52" y="29" font-family="{FONT}" font-size="15" font-weight="600" fill="#F0F6FC">Connect on LinkedIn</text>
+  <text class="nudge" x="214" y="29" font-family="{FONT}" font-size="16" fill="#22D3EE">→</text>"""
+    return svg(w, h, "Connect on LinkedIn", body)
+
+
+CERTS = [
+    ("AWS", "#FBBF24", "Certified Cloud Practitioner", ""),
+    ("CONFLUENT", "#22D3EE", "Fundamentals for Apache Kafka", ""),
+    ("IBM", "#818CF8", "webMethods Integration, B2B & API Gateway", "basic courses"),
+]
+
+
+def certs() -> str:
+    w, gap, ch = 1000, 14, 112
+    cw = (w - gap * (len(CERTS) - 1)) / len(CERTS)
+    award = '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>'
+    cards = []
+    for i, (issuer, accent, title, note) in enumerate(CERTS):
+        x = i * (cw + gap)
+        lines = _wrap(title, 30)[:2]
+        tsp = "".join(f'<tspan x="{x + 24:.0f}" dy="{0 if j == 0 else 21}">{esc(t)}</tspan>' for j, t in enumerate(lines))
+        cards.append(
+            f'<g class="rise" style="animation-delay:{0.1 + i * 0.12:.2f}s">'
+            f'<rect x="{x + .5:.1f}" y=".5" width="{cw - 1:.1f}" height="{ch - 1}" rx="14" fill="#0D1117" stroke="#30363D"/>'
+            f'<rect x="{x + .5:.1f}" y="20" width="3" height="{ch - 40}" rx="1.5" fill="{accent}"/>'
+            f'<text x="{x + 24:.0f}" y="34" font-family="{MONO}" font-size="12" letter-spacing="1.5" fill="{accent}">{esc(issuer)}</text>'
+            f'<text x="{x + 24:.0f}" y="{62 if len(lines) > 1 else 66}" font-family="{FONT}" font-size="16" font-weight="700" '
+            f'fill="#F0F6FC">{tsp}</text>'
+            + (f'<text x="{x + cw - 20:.0f}" y="34" text-anchor="end" font-family="{MONO}" font-size="11" '
+               f'fill="#8B949E">{esc(note)}</text>' if note else
+               f'<g transform="translate({x + cw - 44:.0f},18)" fill="none" stroke="{accent}" stroke-width="1.6" '
+               f'stroke-linecap="round" stroke-linejoin="round">{award}</g>')
+            + '</g>'
+        )
+    body = f"""
+  <style>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+    {REDUCED}
+  </style>
+  {''.join(cards)}"""
+    return svg(w, ch, "Certifications: " + "; ".join(f"{c[0]} {c[2]}" for c in CERTS), body)
 
 
 # ---------------------------------------------------------------- tech stack
@@ -331,21 +352,24 @@ def tech() -> str:
             delay = 0.2 + k * 0.035
             parts.append(
                 f'<g class="rise" style="animation-delay:{delay:.2f}s">'
-                f'<rect x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="#ffffff" fill-opacity=".06" '
-                f'stroke="url(#{uid}-edge)"/>'
+                f'<rect x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="#161B22" '
+                f'stroke="#30363D"/>'
                 f'<rect class="wave" x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="{accent}" '
                 f'style="animation-delay:{(r + k % 6) * 0.22:.2f}s"/>'
                 f'{glyph}<text x="{x + 40}" y="{y + 25}" font-family="{FONT}" font-size="13" fill="#E2E8F0">{esc(name)}</text></g>'
             )
             x += tw + 10
             k += 1
-    body = defs_common(uid) + f"""
+    body = f"""
+  <defs>{ACCENT_LINE}</defs>
   <style>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
     .wave {{ opacity: 0; animation: wave 7s ease-in-out infinite; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
     @keyframes wave {{ 0%, 100% {{ opacity: 0; }} 8% {{ opacity: .16; }} 18% {{ opacity: 0; }} }}
-  </style>""" + backdrop(uid, w, h, [(80, 40, 110, "#4F46E5"), (900, 300, 130, "#0891B2"),
-                                    (980, 30, 90, "#C026D3"), (450, 320, 90, "#2563EB")]) + f"""
-  {glass(uid, 1, 1, w - 2, h - 2, rx=22)}
+    {REDUCED}
+  </style>
+  {surface(w, h)}
   {''.join(parts)}"""
     return svg(w, h, "Tech stack: integration, backend, testing, data, cloud and AI", body)
 
@@ -624,74 +648,6 @@ def dashboard(d: dict) -> str:
                      f"{len(items)} languages; most used {lead_name}", body)
 
 
-# ---------------------------------------------------------------- typing line
-
-TYPING_LINES = [
-    "Enterprise integrations with Camel, webMethods & Kafka",
-    "REST APIs that retry safely and never lose data",
-    "Data pipelines: Airbyte → dbt → Snowflake",
-    "Test automation with Playwright & Maestro",
-]
-
-
-def typing() -> str:
-    w, h = 1000, 64
-    cw, x0, base = 11.0, 142, 39          # monospace advance at 18px, text start, baseline
-    n = len(TYPING_LINES)
-    slot = 100 / n
-    styles, lines = [], []
-    for i, text in enumerate(TYPING_LINES):
-        L = len(text)
-        s0 = i * slot
-        typed, hold, gone = s0 + slot * 0.42, s0 + slot * 0.86, s0 + slot * 0.97
-        frames = (f"0% {{ transform: scaleX(0); }} "
-                  f"{s0:.2f}% {{ transform: scaleX(0); animation-timing-function: steps({L}, end); }} "
-                  f"{typed:.2f}% {{ transform: scaleX(1); }} "
-                  f"{hold:.2f}% {{ transform: scaleX(1); animation-timing-function: steps({L}, end); }} "
-                  f"{gone:.2f}%, 100% {{ transform: scaleX(0); }}")
-        cur = (f"0% {{ transform: translateX(0); opacity: 0; }} "
-               + (f"{s0 - 0.01:.2f}% {{ transform: translateX(0); opacity: 0; }} " if i else "")
-               + f"{s0:.2f}% {{ transform: translateX(0); opacity: 1; animation-timing-function: steps({L}, end); }} "
-               f"{typed:.2f}% {{ transform: translateX({L * cw:.1f}px); opacity: 1; }} "
-               f"{hold:.2f}% {{ transform: translateX({L * cw:.1f}px); opacity: 1; animation-timing-function: steps({L}, end); }} "
-               f"{gone:.2f}% {{ transform: translateX(0); opacity: 1; }} "
-               f"{min(gone + 0.01, 100):.2f}%, 100% {{ transform: translateX(0); opacity: 0; }}")
-        styles.append(f"@keyframes clip{i} {{ {frames} }} @keyframes cur{i} {{ {cur} }} "
-                      f".c{i} {{ transform-box: fill-box; transform-origin: left; "
-                      f"animation: clip{i} 18s infinite both; }} "
-                      f".k{i} {{ animation: cur{i} 18s infinite both; }}")
-        default_clip = "" if i == 0 else ' style="transform: scaleX(0)"'
-        default_cur = f' style="transform: translateX({L * cw:.1f}px)"' if i == 0 else ' style="opacity: 0"'
-        lines.append(
-            f'<clipPath id="ty{i}"><rect class="c{i}" x="{x0}" y="14" width="{L * cw + 2:.1f}" height="36"{default_clip}/></clipPath>'
-            f'<text clip-path="url(#ty{i})" x="{x0}" y="{base}" font-family="{MONO}" font-size="18" '
-            f'textLength="{L * cw:.1f}" lengthAdjust="spacingAndGlyphs" fill="url(#tyg)">{esc(text)}</text>'
-            f'<g class="k{i}"{default_cur}><rect class="blink" x="{x0 + 2}" y="22" width="10" height="22" '
-            f'fill="#67E8F9"/></g>'
-        )
-    body = f"""
-  <defs>
-    <linearGradient id="tyg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#E0F2FE"/><stop offset=".6" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
-    </linearGradient>
-    <linearGradient id="tyb" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#818CF8"><animate attributeName="stop-color" values="#818CF8;#22D3EE;#E879F9;#818CF8" dur="8s" repeatCount="indefinite"/></stop>
-      <stop offset=".5" stop-color="#30363D"/>
-      <stop offset="1" stop-color="#22D3EE"><animate attributeName="stop-color" values="#22D3EE;#E879F9;#818CF8;#22D3EE" dur="8s" repeatCount="indefinite"/></stop>
-    </linearGradient>
-  </defs>
-  <style>
-    .blink {{ animation: blink 1s steps(1) infinite; }}
-    @keyframes blink {{ 50% {{ opacity: 0; }} }}
-    {' '.join(styles)}
-    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
-  </style>
-  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{(h - 2) / 2}" fill="#0D1117" stroke="url(#tyb)" stroke-width="1.5"/>
-  <text x="34" y="{base}" font-family="{MONO}" font-size="18"><tspan fill="#3FB950">~</tspan><tspan fill="#58A6FF"> $ </tspan><tspan fill="#8B949E">echo</tspan></text>
-  {''.join(lines)}"""
-    return svg(w, h, "; ".join(TYPING_LINES), body)
-
-
 # ---------------------------------------------------------------- footer
 
 def _wave(amp: float, phase: float, base: float, w: int = 1000, h: int = 170, length: float = 420) -> str:
@@ -734,7 +690,8 @@ def footer() -> str:
 
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
-    builders = {"hero": hero, "typing": typing, "tech": tech, "projects": projects, "footer": footer}
+    builders = {"hero": hero, "connect": connect_button, "tech": tech, "projects": projects,
+                "certs": certs, "footer": footer}
     for name, build in builders.items():
         (ASSETS / f"{name}.svg").write_text(build(), encoding="utf-8", newline="\n")
     if "--static-only" in sys.argv:

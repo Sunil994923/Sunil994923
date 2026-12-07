@@ -1,16 +1,10 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Sunil Kumar, Backend, Integration and Data Engineer" width="100%" />
+  <img src="assets/hero.svg" alt="Sunil Kumar, Backend, Integration and Data Engineer. Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro." width="100%" />
 </p>
 
 <p align="center">
-  <img src="assets/typing.svg" alt="Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro" width="100%" />
+  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="assets/connect.svg" alt="Connect on LinkedIn" height="46" /></a>
 </p>
-
-<p align="center">
-  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yMC40NDcgMjAuNDUyaC0zLjU1NHYtNS41NjljMC0xLjMyOC0uMDI3LTMuMDM3LTEuODUyLTMuMDM3LTEuODUzIDAtMi4xMzYgMS40NDUtMi4xMzYgMi45Mzl2NS42NjdIOS4zNTFWOWgzLjQxNHYxLjU2MWguMDQ2Yy40NzctLjkgMS42MzctMS44NSAzLjM3LTEuODUgMy42MDEgMCA0LjI2NyAyLjM3IDQuMjY3IDUuNDU1djYuMjg2ek01LjMzNyA3LjQzM2MtMS4xNDQgMC0yLjA2My0uOTI2LTIuMDYzLTIuMDY1IDAtMS4xMzguOTItMi4wNjMgMi4wNjMtMi4wNjMgMS4xNCAwIDIuMDY0LjkyNSAyLjA2NCAyLjA2MyAwIDEuMTM5LS45MjUgMi4wNjUtMi4wNjQgMi4wNjV6bTEuNzgyIDEzLjAxOUgzLjU1NVY5aDMuNTY0djExLjQ1MnpNMjIuMjI1IDBIMS43NzFDLjc5MiAwIDAgLjc3NCAwIDEuNzI5djIwLjU0MkMwIDIzLjIyNy43OTIgMjQgMS43NzEgMjRoMjAuNDUxQzIzLjIgMjQgMjQgMjMuMjI3IDI0IDIyLjI3MVYxLjcyOUMyNCAuNzc0IDIzLjIgMCAyMi4yMjIgMGguMDAzeiIvPjwvc3ZnPg%3D%3D" alt="LinkedIn" /></a>
-</p>
-
----
 
 ### 👋 About me
 
@@ -19,15 +13,11 @@
 - 🌱 **Learning**: Python for data & AI, LLM application design, mobile testing with Maestro
 - 🎯 **Open to**: Software Engineer, Backend, Integration, Test Automation and Cloud Integration roles
 
----
-
 ### 🛠️ Tech stack
 
 <p align="center">
   <img src="assets/tech.svg" alt="Tech stack. Integration: Apache Camel, Apache Kafka, webMethods, IBM API Gateway, REST APIs. Backend: Python, FastAPI, Java, Spring Boot, TypeScript, PostgreSQL. Testing: Playwright, Maestro, pytest, Hypothesis. Data: Snowflake, dbt, Airbyte, MySQL, SQL. Cloud and AI: AWS, Docker, GitHub Actions, Claude API." width="100%" />
 </p>
-
----
 
 ### 📊 GitHub at a glance
 
@@ -37,8 +27,6 @@
 
 <sub>Counted across all my repositories, private ones included. Last updated December 2026.</sub>
 
----
-
 ### 🚀 Selected projects
 
 <p align="center">
@@ -47,29 +35,23 @@
 
 <sub>🔒 These repositories are private for now; a walkthrough is available on request.</sub>
 
----
-
 ### 📜 Certifications
 
-![AWS Certified Cloud Practitioner](https://img.shields.io/badge/AWS-Certified%20Cloud%20Practitioner-232F3E?style=for-the-badge)
-![Confluent Kafka Fundamentals](https://img.shields.io/badge/Confluent-Kafka%20Fundamentals-173361?style=for-the-badge&logo=apachekafka&logoColor=white)
-![IBM webMethods](https://img.shields.io/badge/IBM-webMethods%20%C2%B7%20B2B%20%C2%B7%20API%20Gateway-054ADA?style=for-the-badge)
-
----
+<p align="center">
+  <img src="assets/certs.svg" alt="Certifications: AWS Certified Cloud Practitioner; Confluent Fundamentals for Apache Kafka; IBM webMethods Integration, B2B and API Gateway (basic courses)" width="100%" />
+</p>
 
 ### 📈 Areas of interest
 
 `Event-Driven Architecture` `Enterprise Integration Patterns` `API Design` `Data Engineering`
 `Data Quality` `Test Automation` `LLM Applications` `Developer Tooling` `Cloud Integration`
 
----
-
 ### 🤝 Let's connect
 
-The quickest way to reach me is LinkedIn.
+Open to new roles and always happy to talk integrations, data pipelines or test automation. The quickest way to reach me is [LinkedIn](https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/).
 
-<a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="https://img.shields.io/badge/LinkedIn-Sunil%20Kumar%20Thadapaneni-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yMC40NDcgMjAuNDUyaC0zLjU1NHYtNS41NjljMC0xLjMyOC0uMDI3LTMuMDM3LTEuODUyLTMuMDM3LTEuODUzIDAtMi4xMzYgMS40NDUtMi4xMzYgMi45Mzl2NS42NjdIOS4zNTFWOWgzLjQxNHYxLjU2MWguMDQ2Yy40NzctLjkgMS42MzctMS44NSAzLjM3LTEuODUgMy42MDEgMCA0LjI2NyAyLjM3IDQuMjY3IDUuNDU1djYuMjg2ek01LjMzNyA3LjQzM2MtMS4xNDQgMC0yLjA2My0uOTI2LTIuMDYzLTIuMDY1IDAtMS4xMzguOTItMi4wNjMgMi4wNjMtMi4wNjMgMS4xNCAwIDIuMDY0LjkyNSAyLjA2NCAyLjA2MyAwIDEuMTM5LS45MjUgMi4wNjUtMi4wNjQgMi4wNjV6bTEuNzgyIDEzLjAxOUgzLjU1NVY5aDMuNTY0djExLjQ1MnpNMjIuMjI1IDBIMS43NzFDLjc5MiAwIDAgLjc3NCAwIDEuNzI5djIwLjU0MkMwIDIzLjIyNy43OTIgMjQgMS43NzEgMjRoMjAuNDUxQzIzLjIgMjQgMjQgMjMuMjI3IDI0IDIyLjI3MVYxLjcyOUMyNCAuNzc0IDIzLjIgMCAyMi4yMjIgMGguMDAzeiIvPjwvc3ZnPg%3D%3D" alt="LinkedIn" /></a>
-
-<img src="https://komarev.com/ghpvc/?username=Sunil994923&color=0891B2&style=for-the-badge&label=PROFILE+VIEWS" alt="Profile views" />
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=Sunil994923&color=0891B2&style=flat-square&label=profile+views" alt="Profile views" />
+</p>
 
 <img src="assets/footer.svg" alt="Thanks for visiting" width="100%" />
