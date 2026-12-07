@@ -650,40 +650,44 @@ def dashboard(d: dict) -> str:
 
 # ---------------------------------------------------------------- footer
 
-def _wave(amp: float, phase: float, base: float, w: int = 1000, h: int = 170, length: float = 420) -> str:
+def _wave(amp: float, phase: float, base: float, w: int, h: int, length: float = 380) -> str:
     pts = " ".join(f"L{x:.0f},{base + amp * math.sin(2 * math.pi * x / length + phase):.1f}"
                    for x in range(0, w + 1, 10))
     return "M" + pts[1:] + f" L{w},{h} L0,{h} Z"
 
 
 def footer() -> str:
-    w, h = 1000, 170
-    layers = [
-        ("#6366F1", .55, 18, 70, 9),
-        ("#0891B2", .65, 14, 92, 12),
-        ("url(#fg)", 1.0, 12, 112, 15),
-    ]
-    paths = []
-    for fill, op, amp, base, dur in layers:
-        a, b = _wave(amp, 0, base), _wave(amp, math.pi, base)
-        paths.append(f'<path d="{a}" fill="{fill}" fill-opacity="{op}">'
+    """Closing card and call to action (the README links it to LinkedIn)."""
+    w, h = 1000, 180
+    waves = []
+    for colour, op, amp, base, dur in (("#818CF8", .14, 7, 150, 9), ("#22D3EE", .12, 6, 160, 12),
+                                       ("#F0ABFC", .10, 5, 170, 15)):
+        a, b = _wave(amp, 0, base, w, h), _wave(amp, math.pi, base, w, h)
+        waves.append(f'<path d="{a}" fill="{colour}" fill-opacity="{op}">'
                      f'<animate attributeName="d" values="{a};{b};{a}" dur="{dur}s" repeatCount="indefinite" '
                      f'calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path>')
     body = f"""
-  <defs>
-    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#1E1B4B"/><stop offset=".5" stop-color="#3730A3"/><stop offset="1" stop-color="#0E7490"/>
-    </linearGradient>
-  </defs>
+  <defs>{ACCENT_LINE}</defs>
   <style>
-    .glow {{ animation: glow 3s ease-in-out infinite; }}
-    @keyframes glow {{ 50% {{ opacity: .55; }} }}
-    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    .nudge {{ animation: nudge 1.6s ease-in-out infinite; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+    @keyframes nudge {{ 50% {{ transform: translateX(4px); }} }}
+    {REDUCED}
   </style>
-  {''.join(paths)}
-  <text class="glow" x="{w / 2}" y="150" text-anchor="middle" font-family="{MONO}" font-size="14" fill="#E0F2FE"
-        letter-spacing="1">thanks for visiting · let's build something reliable</text>"""
-    return svg(w, h, "Thanks for visiting", body)
+  {surface(w, h)}
+  <g clip-path="url(#surf)">{''.join(waves)}</g>
+  <text class="rise" x="48" y="52" font-family="{MONO}" font-size="13" fill="#8B949E">// let's connect</text>
+  <text class="rise" style="animation-delay:.1s" x="46" y="92" font-family="{FONT}" font-size="28" font-weight="800"
+        fill="#F0F6FC" letter-spacing="-.5">Let's build something reliable.</text>
+  <text class="rise" style="animation-delay:.2s" x="48" y="122" font-family="{FONT}" font-size="15" fill="#8B949E">Open to Backend, Integration, Test Automation and Cloud roles.</text>
+  <g class="rise" style="animation-delay:.3s">
+    <rect x="{w - 278}" y="62" width="230" height="44" rx="22" fill="#161B22" stroke="url(#acc)" stroke-width="1.5"/>
+    <g transform="translate({w - 256},75) scale(.75)"><path d="{LINKEDIN_PATH}" fill="#58A6FF"/></g>
+    <text x="{w - 226}" y="89" font-family="{FONT}" font-size="15" font-weight="600" fill="#F0F6FC">Message me on LinkedIn</text>
+  </g>"""
+    return svg(w, h, "Let's build something reliable. Open to Backend, Integration, Test Automation and Cloud roles. "
+                     "Message me on LinkedIn.", body)
 
 
 # ---------------------------------------------------------------- main

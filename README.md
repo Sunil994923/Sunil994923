@@ -46,12 +46,10 @@
 `Event-Driven Architecture` `Enterprise Integration Patterns` `API Design` `Data Engineering`
 `Data Quality` `Test Automation` `LLM Applications` `Developer Tooling` `Cloud Integration`
 
-### 🤝 Let's connect
-
-Open to new roles and always happy to talk integrations, data pipelines or test automation. The quickest way to reach me is [LinkedIn](https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/).
-
 <p align="center">
-  <img src="https://komarev.com/ghpvc/?username=Sunil994923&color=0891B2&style=flat-square&label=profile+views" alt="Profile views" />
+  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="assets/footer.svg" alt="Let's build something reliable. Open to Backend, Integration, Test Automation and Cloud roles. Message me on LinkedIn." width="100%" /></a>
 </p>
 
-<img src="assets/footer.svg" alt="Thanks for visiting" width="100%" />
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=Sunil994923&color=30363D&style=flat-square&label=profile+views" alt="Profile views" />
+</p>
