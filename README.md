@@ -22,7 +22,7 @@ Outside work I build end-to-end projects in the areas I want to grow into: **eve
 
 `Python` `FastAPI` `Playwright` `Maestro` `pytest` `SQL` `Kafka` `Docker`
 
-### [ai-code-review-agent](https://github.com/Sunil994923/ai-code-review-agent)
+### [ai-code-review-agent](https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/ai-code-review-agent)
 **LLM pull-request reviewer** that posts line-level comments to GitHub. Runs as a CLI or a GitHub Action.
 - Typed review schema (Pydantic + structured outputs), so there's no fragile text parsing
 - Findings are checked against the lines that actually changed; lock and generated files are skipped
@@ -30,7 +30,7 @@ Outside work I build end-to-end projects in the areas I want to grow into: **eve
 
 `Python` `Claude API` `Pydantic` `GitHub REST API` `GitHub Actions`
 
-### [mysql-snowflake-pipeline](https://github.com/Sunil994923/mysql-snowflake-pipeline)
+### [mysql-snowflake-pipeline](https://github.com/Sunil994923/snowflake-data-engineering/tree/main/mysql-snowflake-pipeline)
 **ELT pipeline**: MySQL → Airbyte CDC → Snowflake → dbt staging and marts.
 - CDC de-duplication, least-privilege Snowflake roles, star-schema marts
 - 31 automated data-quality checks, with tests proving they catch bad source data
@@ -57,7 +57,7 @@ Outside work I build end-to-end projects in the areas I want to grow into: **eve
 
 ## ❄️ Snowflake
 
-**Applied in a project:** [mysql-snowflake-pipeline](https://github.com/Sunil994923/mysql-snowflake-pipeline) loads MySQL into Snowflake with Airbyte CDC. It includes a layered `RAW → STAGING → ANALYTICS` design, least-privilege `LOADER` / `TRANSFORMER` / `REPORTER` roles with key-pair service users, and dbt models with 31 data-quality checks.
+**Applied in a project:** [mysql-snowflake-pipeline](https://github.com/Sunil994923/snowflake-data-engineering/tree/main/mysql-snowflake-pipeline) loads MySQL into Snowflake with Airbyte CDC. It includes a layered `RAW → STAGING → ANALYTICS` design, least-privilege `LOADER` / `TRANSFORMER` / `REPORTER` roles with key-pair service users, and dbt models with 31 data-quality checks.
 
 **Hands-on lab in progress:** 8 guided POCs on a retail dataset, covering:
 
