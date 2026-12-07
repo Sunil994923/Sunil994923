@@ -1,5 +1,6 @@
-<!-- Header -->
-![header](https://capsule-render.vercel.app/api?type=waving&color=0:1E1B4B,50:3730A3,100:0891B2&height=190&section=header&text=Sunil%20Kumar&fontSize=44&fontColor=ffffff&animation=fadeIn&fontAlignY=34&desc=Backend%20%C2%B7%20Integration%20%C2%B7%20Data%20Engineer&descAlignY=56&descSize=17)
+<p align="center">
+  <img src="assets/hero.svg" alt="Sunil Kumar, Backend, Integration and Data Engineer" width="100%" />
+</p>
 
 <p align="center">
   <a href="https://github.com/Sunil994923">
@@ -9,7 +10,6 @@
 
 <p align="center">
   <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0yMC40NDcgMjAuNDUyaC0zLjU1NHYtNS41NjljMC0xLjMyOC0uMDI3LTMuMDM3LTEuODUyLTMuMDM3LTEuODUzIDAtMi4xMzYgMS40NDUtMi4xMzYgMi45Mzl2NS42NjdIOS4zNTFWOWgzLjQxNHYxLjU2MWguMDQ2Yy40NzctLjkgMS42MzctMS44NSAzLjM3LTEuODUgMy42MDEgMCA0LjI2NyAyLjM3IDQuMjY3IDUuNDU1djYuMjg2ek01LjMzNyA3LjQzM2MtMS4xNDQgMC0yLjA2My0uOTI2LTIuMDYzLTIuMDY1IDAtMS4xMzguOTItMi4wNjMgMi4wNjMtMi4wNjMgMS4xNCAwIDIuMDY0LjkyNSAyLjA2NCAyLjA2MyAwIDEuMTM5LS45MjUgMi4wNjUtMi4wNjQgMi4wNjV6bTEuNzgyIDEzLjAxOUgzLjU1NVY5aDMuNTY0djExLjQ1MnpNMjIuMjI1IDBIMS43NzFDLjc5MiAwIDAgLjc3NCAwIDEuNzI5djIwLjU0MkMwIDIzLjIyNy43OTIgMjQgMS43NzEgMjRoMjAuNDUxQzIzLjIgMjQgMjQgMjMuMjI3IDI0IDIyLjI3MVYxLjcyOUMyNCAuNzc0IDIzLjIgMCAyMi4yMjIgMGguMDAzeiIvPjwvc3ZnPg%3D%3D" alt="LinkedIn" /></a>
-  <img src="https://img.shields.io/badge/Open%20to-Backend%20%C2%B7%20Integration%20%C2%B7%20Cloud-16A34A?style=for-the-badge" alt="Open to backend, integration and cloud roles" />
 </p>
 
 ---
@@ -54,6 +54,17 @@
 ![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+---
+
+### 📊 GitHub at a glance
+
+<p align="center">
+  <img src="assets/stats.svg" alt="GitHub stats" width="49%" />
+  <img src="assets/languages.svg" alt="Most used languages" width="49%" />
+</p>
+
+<sub>Counted across all my repositories, private ones included. Refreshed daily by a GitHub Action.</sub>
 
 ---
 

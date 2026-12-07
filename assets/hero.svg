@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="290" viewBox="0 0 1000 290" role="img" aria-label="Sunil Kumar, Backend, Integration and Data Engineer"><title>Sunil Kumar, Backend, Integration and Data Engineer</title>
+  <defs>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1023"/>
+      <stop offset="1" stop-color="#111a33"/>
+    </linearGradient>
+    <linearGradient id="hero-edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".45"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="hero-text" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A5B4FC"/>
+      <stop offset=".5" stop-color="#67E8F9"/>
+      <stop offset="1" stop-color="#F0ABFC"/>
+    </linearGradient>
+    <linearGradient id="hero-shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hero-blur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="38"/>
+    </filter>
+  </defs>
+  <style>
+    .blob { animation: float 14s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    .b2 { animation-duration: 18s; animation-delay: -6s; }
+    .b3 { animation-duration: 22s; animation-delay: -11s; }
+    .shine { animation: shine 7s ease-in-out infinite; }
+    .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes float {
+      0%   { transform: translate(0,0) scale(1); }
+      50%  { transform: translate(40px,-25px) scale(1.15); }
+      100% { transform: translate(-30px,20px) scale(.92); }
+    }
+    @keyframes shine { 0%,55% { transform: translateX(-120%); } 100% { transform: translateX(220%); } }
+    @keyframes rise  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <style>
+    .flow { animation: dash 1.6s linear infinite; }
+    .pulse { animation: pulse 2.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    .dot { animation: blink 1.8s ease-in-out infinite; }
+    @keyframes dash  { to { stroke-dashoffset: -40; } }
+    @keyframes pulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+    @keyframes blink { 50% { opacity: .35; } }
+  </style>
+  <clipPath id="hero-clip"><rect width="1000" height="290" rx="22"/></clipPath>
+  <g clip-path="url(#hero-clip)">
+    <rect width="1000" height="290" fill="url(#hero-bg)"/>
+    <g filter="url(#hero-blur)">
+    <circle class="blob b1" cx="130" cy="40" r="120" fill="#4F46E5" opacity=".55"/>
+    <circle class="blob b2" cx="560" cy="300" r="140" fill="#0891B2" opacity=".55"/>
+    <circle class="blob b3" cx="930" cy="30" r="110" fill="#C026D3" opacity=".55"/>
+    <circle class="blob b1" cx="330" cy="170" r="90" fill="#2563EB" opacity=".55"/>
+    </g>
+  </g>
+  <rect x="24" y="24" width="952" height="242" rx="22" fill="#ffffff" fill-opacity=".06" stroke="url(#hero-edge)" stroke-width="1.2"/><clipPath id="hero-g2424"><rect x="24" y="24" width="952" height="242" rx="22"/></clipPath><g clip-path="url(#hero-g2424)"><rect class="shine" x="24" y="24" width="428.40000000000003" height="242" fill="url(#hero-shine)" transform="skewX(-18)"/></g>
+  <g class="rise" style="animation-delay:.1s">
+    <circle class="dot" cx="64" cy="66" r="5" fill="#4ADE80"/>
+    <text x="78" y="71" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="14" fill="#BBF7D0">Open to Backend · Integration · Cloud roles</text>
+  </g>
+  <text class="rise" style="animation-delay:.25s" x="56" y="128" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="50" font-weight="800"
+        fill="url(#hero-text)" letter-spacing="-.5">Sunil Kumar</text>
+  <text class="rise" style="animation-delay:.45s" x="58" y="160" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="19" font-weight="600"
+        fill="#F1F5F9">Backend · Integration · Data Engineer</text>
+  <text class="rise" style="animation-delay:.6s" x="58" y="184" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="14"
+        fill="#94A3B8">Reliable APIs, event-driven integrations and data pipelines that never lose a message</text>
+  <g class="rise" style="animation-delay:0.90s"><rect x="56" y="196" width="119" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="115" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">Apache Camel</text></g><g class="rise" style="animation-delay:0.98s"><rect x="184.8" y="196" width="67" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="218" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">Kafka</text></g><g class="rise" style="animation-delay:1.06s"><rect x="261.8" y="196" width="104" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="314" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">webMethods</text></g><g class="rise" style="animation-delay:1.14s"><rect x="375.8" y="196" width="74" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="413" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">Python</text></g><g class="rise" style="animation-delay:1.22s"><rect x="460.20000000000005" y="196" width="97" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="509" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">Snowflake</text></g><g class="rise" style="animation-delay:1.30s"><rect x="566.8000000000001" y="196" width="52" height="30" rx="15" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/><text x="593" y="216" text-anchor="middle" font-family="'Segoe UI', Ubuntu, 'Helvetica Neue', -apple-system, sans-serif" font-size="13" fill="#E2E8F0">AWS</text></g>
+  <g><path d="M690,70 C785.0,70 785.0,110 880,110" fill="none" stroke="#67E8F9" stroke-opacity=".25" stroke-width="2"/><path class="flow" d="M690,70 C785.0,70 785.0,110 880,110" fill="none" stroke="url(#hero-text)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 14" style="animation-delay:0.0s"/><circle r="4" fill="#F0ABFC"><animateMotion dur="3.2s" begin="-0.0s" repeatCount="indefinite" path="M690,70 C785.0,70 785.0,110 880,110"/></circle><path d="M880,110 C790.0,110 790.0,190 700,190" fill="none" stroke="#67E8F9" stroke-opacity=".25" stroke-width="2"/><path class="flow" d="M880,110 C790.0,110 790.0,190 700,190" fill="none" stroke="url(#hero-text)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 14" style="animation-delay:-0.6s"/><circle r="4" fill="#F0ABFC"><animateMotion dur="3.2s" begin="-0.8s" repeatCount="indefinite" path="M880,110 C790.0,110 790.0,190 700,190"/></circle><path d="M700,190 C792.5,190 792.5,235 885,235" fill="none" stroke="#67E8F9" stroke-opacity=".25" stroke-width="2"/><path class="flow" d="M700,190 C792.5,190 792.5,235 885,235" fill="none" stroke="url(#hero-text)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 14" style="animation-delay:-1.2s"/><circle r="4" fill="#F0ABFC"><animateMotion dur="3.2s" begin="-1.6s" repeatCount="indefinite" path="M700,190 C792.5,190 792.5,235 885,235"/></circle><g class="rise" style="animation-delay:0.40s"><circle class="pulse" cx="690" cy="70" r="18" fill="none" stroke="#67E8F9" stroke-opacity=".5" style="animation-delay:0.0s"/><rect x="661" y="55" width="58" height="30" rx="10" fill="#0F172A" fill-opacity=".75" stroke="url(#hero-edge)"/><text x="690" y="75" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="13" fill="#E0F2FE">REST</text></g><g class="rise" style="animation-delay:0.55s"><circle class="pulse" cx="880" cy="110" r="18" fill="none" stroke="#67E8F9" stroke-opacity=".5" style="animation-delay:-0.7s"/><rect x="847" y="95" width="66" height="30" rx="10" fill="#0F172A" fill-opacity=".75" stroke="url(#hero-edge)"/><text x="880" y="115" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="13" fill="#E0F2FE">Kafka</text></g><g class="rise" style="animation-delay:0.70s"><circle class="pulse" cx="700" cy="190" r="18" fill="none" stroke="#67E8F9" stroke-opacity=".5" style="animation-delay:-1.4s"/><rect x="667" y="175" width="66" height="30" rx="10" fill="#0F172A" fill-opacity=".75" stroke="url(#hero-edge)"/><text x="700" y="195" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="13" fill="#E0F2FE">Camel</text></g><g class="rise" style="animation-delay:0.85s"><circle class="pulse" cx="885" cy="235" r="18" fill="none" stroke="#67E8F9" stroke-opacity=".5" style="animation-delay:-2.1s"/><rect x="836" y="220" width="98" height="30" rx="10" fill="#0F172A" fill-opacity=".75" stroke="url(#hero-edge)"/><text x="885" y="240" text-anchor="middle" font-family="'Cascadia Code', 'Fira Code', Consolas, monospace" font-size="13" fill="#E0F2FE">Snowflake</text></g></g>
+</svg>
