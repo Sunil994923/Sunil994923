@@ -64,7 +64,7 @@
   <img src="assets/languages.svg" alt="Most used languages" width="49%" />
 </p>
 
-<sub>Counted across all my repositories, private ones included. Refreshed daily by a GitHub Action.</sub>
+<sub>Counted across all my repositories, private ones included. Last updated December 2026.</sub>
 
 ---
 
