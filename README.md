@@ -16,44 +16,18 @@
 
 ### 👋 About me
 
-- 💼 Software Engineer at **Vkraft Software Services**, building enterprise integrations
-- 🔗 I work with **Apache Camel, webMethods and Kafka**: REST and messaging flows that are observable and retry safely
-- 🧱 Outside work I build end-to-end projects in **event-driven systems, data engineering and AI-assisted developer tooling**
-- 🌱 Currently learning **Python for data & AI**, **LLM application design** and **mobile testing with Maestro**
-- 🎯 Open to **Software Engineer, Backend, Integration, Test Automation and Cloud Integration** roles
+- 💼 **Software Engineer at Vkraft Software Services**: enterprise integrations with Apache Camel, webMethods and Kafka
+- 🧱 **Outside work**: event-driven systems, data engineering and AI-assisted developer tooling
+- 🌱 **Learning**: Python for data & AI, LLM application design, mobile testing with Maestro
+- 🎯 **Open to**: Software Engineer, Backend, Integration, Test Automation and Cloud Integration roles
 
 ---
 
 ### 🛠️ Tech stack
 
-**🔗 Integration & messaging**<br/>
-![Apache Camel](https://img.shields.io/badge/Apache%20Camel-D22128?style=for-the-badge&logo=apache&logoColor=white)
-![Apache Kafka](https://img.shields.io/badge/Apache%20Kafka-231F20?style=for-the-badge&logo=apachekafka&logoColor=white)
-![webMethods](https://img.shields.io/badge/webMethods-1F70C1?style=for-the-badge)
-![IBM API Gateway](https://img.shields.io/badge/IBM%20API%20Gateway-054ADA?style=for-the-badge)
-![REST APIs](https://img.shields.io/badge/REST%20APIs-0EA5E9?style=for-the-badge&logo=openapiinitiative&logoColor=white)
-
-**⚙️ Backend**<br/>
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=FFD43B)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-
-**🧪 Test automation**<br/>
-![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge)
-![Maestro](https://img.shields.io/badge/Maestro-6D28D9?style=for-the-badge)
-![pytest](https://img.shields.io/badge/pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
-![Hypothesis](https://img.shields.io/badge/Hypothesis-4B5563?style=for-the-badge)
-
-**☁️ Data & cloud**<br/>
-![Snowflake](https://img.shields.io/badge/Snowflake-29B5E8?style=for-the-badge&logo=snowflake&logoColor=white)
-![dbt](https://img.shields.io/badge/dbt-FF694B?style=for-the-badge)
-![Airbyte](https://img.shields.io/badge/Airbyte-615EFF?style=for-the-badge&logo=airbyte&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+<p align="center">
+  <img src="assets/tech.svg" alt="Tech stack. Integration: Apache Camel, Apache Kafka, webMethods, IBM API Gateway, REST APIs. Backend: Python, FastAPI, Java, Spring Boot, TypeScript, PostgreSQL. Testing: Playwright, Maestro, pytest, Hypothesis. Data: Snowflake, dbt, Airbyte, MySQL, SQL. Cloud and AI: AWS, Docker, GitHub Actions, Claude API." width="100%" />
+</p>
 
 ---
 
@@ -70,44 +44,9 @@
 
 ### 🚀 Selected projects
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h4>📦 Order integration</h4>
-      REST intake → Kafka → Camel routing with idempotent consumer, wire tap and dead-letter topic; the same flow rebuilt in Python.<br/><br/>
-      <code>Java</code> <code>Spring Boot</code> <code>Camel</code> <code>Kafka</code> <code>FastAPI</code>
-    </td>
-    <td width="50%" valign="top">
-      <h4>🤖 AI code-review agent</h4>
-      LLM pull-request reviewer that posts line-level GitHub comments; typed output checked against the diff.<br/><br/>
-      <code>Python</code> <code>Claude API</code> <code>GitHub Actions</code>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h4>❄️ MySQL → Snowflake pipeline</h4>
-      Airbyte CDC, dbt staging and marts, 31 automated data-quality checks.<br/><br/>
-      <code>SQL</code> <code>dbt</code> <code>Snowflake</code> <code>Airbyte</code>
-    </td>
-    <td width="50%" valign="top">
-      <h4>🧪 Integration & test-automation POCs</h4>
-      10 POCs around one retailer: REST API design, Playwright and Maestro tests, SQL, Kafka retries, AWS, Docker capstone.<br/><br/>
-      <code>Python</code> <code>Playwright</code> <code>SQL</code> <code>Docker</code>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h4>🏗️ Start-up SaaS designs</h4>
-      Five full-stack system designs: billing, RAG assistant, e-commerce, support, analytics.<br/><br/>
-      <code>Next.js</code> <code>TypeScript</code> <code>PostgreSQL</code>
-    </td>
-    <td width="50%" valign="top">
-      <h4>🏸 GrabSlot</h4>
-      Multi-tenant court-booking platform with payments and role-based access.<br/><br/>
-      <code>TypeScript</code> <code>Next.js</code> <code>Prisma</code>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/projects.svg" alt="Selected projects: Order integration (Spring Boot, Camel, Kafka, FastAPI); AI code-review agent (Python, Claude API, GitHub Actions); MySQL to Snowflake pipeline (Airbyte, dbt, 31 data-quality checks); Integration and test-automation POCs (10 POCs); Start-up SaaS designs (5 system designs); GrabSlot multi-tenant court booking (TypeScript, Next.js, Prisma)." width="100%" />
+</p>
 
 <sub>🔒 These repositories are private for now; a walkthrough is available on request.</sub>
 
