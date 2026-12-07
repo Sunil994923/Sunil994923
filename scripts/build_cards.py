@@ -4,15 +4,16 @@ Reads aggregate numbers from the GitHub GraphQL API (private repositories
 included, when the token can see them) and writes:
 
     assets/hero.svg        header card
+    assets/typing.svg      terminal typing line
     assets/tech.svg        tech stack with logos (scripts/icons.json, simple-icons, CC0)
-    assets/projects.svg    selected-project cards
-    assets/stats.svg       commits / repositories / languages
-    assets/languages.svg   language breakdown
+    assets/dashboard.svg   editor-window stats + language donut
+    assets/projects.svg    bento grid of selected projects
+    assets/footer.svg      animated wave footer
 
 Only totals are published: no repository names, paths or descriptions.
 
 Usage:  GH_TOKEN=<token> python scripts/build_cards.py
-        python scripts/build_cards.py --static-only   (no API calls; skips stats cards)
+        python scripts/build_cards.py --static-only   (no API calls; dashboard from scripts/stats-cache.json)
 Standard library only.
 """
 from __future__ import annotations
@@ -20,6 +21,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import math
 import os
 import pathlib
 import sys
@@ -27,6 +29,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+CACHE = ROOT / "scripts" / "stats-cache.json"   # totals only, lets --static-only rebuild the dashboard
 
 # Generated output (test reports, notebooks with rendered output) skews the
 # language mix, so it is left out of the language card.
@@ -89,12 +92,14 @@ def collect() -> dict:
         target = (repo["defaultBranchRef"] or {}).get("target") or {}
         commits += target.get("all", {}).get("totalCount", 0)
         commits_year += target.get("year", {}).get("totalCount", 0)
-    return {
+    result = {
         "repos": repos["totalCount"],
         "commits": commits,
         "commits_year": commits_year,
         "languages": langs,
     }
+    CACHE.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return result
 
 
 # ---------------------------------------------------------------- shared SVG pieces
@@ -181,96 +186,6 @@ def svg(w: int, h: int, title: str, body: str) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
         f'role="img" aria-label="{esc(title)}"><title>{esc(title)}</title>{body}\n</svg>\n'
     )
-
-
-# ---------------------------------------------------------------- stats
-
-ICONS = {
-    # 24x24 stroke icons (Lucide-style, MIT)
-    "commit": '<circle cx="12" cy="12" r="3.2"/><path d="M3 12h5.8M15.2 12H21"/>',
-    "calendar": '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    "repo": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
-    "code": '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
-}
-
-
-def stats(d: dict) -> str:
-    uid, w, h = "stats", 495, 215
-    year = dt.date.today().year
-    shown = [k for k in d["languages"] if k not in EXCLUDED_LANGUAGES]
-    tiles = [
-        ("commit", f"{d['commits']:,}", "Total commits"),
-        ("calendar", f"{d['commits_year']:,}", f"Commits in {year}"),
-        ("repo", str(d["repos"]), "Repositories"),
-        ("code", str(len(shown)), "Languages"),
-    ]
-    tw, th, gap, x0, y0 = 207, 62, 13, 27, 70
-    parts = []
-    for i, (icon, value, label) in enumerate(tiles):
-        tx = x0 + (i % 2) * (tw + gap)
-        ty = y0 + (i // 2) * (th + gap)
-        parts.append(
-            f'<g class="rise" style="animation-delay:{0.2 + i * 0.12:.2f}s">'
-            + glass(uid, tx, ty, tw, th, rx=14, shine=False)
-            + f'<g transform="translate({tx + 16},{ty + 19})" fill="none" stroke="#67E8F9" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round">{ICONS[icon]}</g>'
-            f'<text x="{tx + 54}" y="{ty + 30}" font-family="{FONT}" font-size="22" font-weight="800" '
-            f'fill="url(#{uid}-text)">{esc(value)}</text>'
-            f'<text x="{tx + 54}" y="{ty + 48}" font-family="{FONT}" font-size="12" fill="#94A3B8">{esc(label)}</text></g>'
-        )
-    body = defs_common(uid) + backdrop(uid, w, h, [(60, 30, 90, "#4F46E5"), (450, 190, 100, "#0891B2"),
-                                                    (300, 0, 70, "#C026D3")]) + f"""
-  {glass(uid, 1, 1, w - 2, h - 2, rx=22)}
-  <text class="rise" x="28" y="45" font-family="{FONT}" font-size="17" font-weight="700" fill="#F1F5F9">GitHub stats</text>
-  <text class="rise" x="{w - 28}" y="45" text-anchor="end" font-family="{FONT}" font-size="11" fill="#64748B">all repositories, incl. private</text>
-  {''.join(parts)}"""
-    return svg(w, h, "GitHub stats", body)
-
-
-def languages(d: dict) -> str:
-    uid, w, h = "langs", 495, 215
-    items = sorted(((k, v) for k, v in d["languages"].items() if k not in EXCLUDED_LANGUAGES),
-                   key=lambda kv: -kv[1][0])
-    total = sum(v[0] for _, v in items) or 1
-    top = items[:8]
-    other = total - sum(v[0] for _, v in top)
-
-    bar_x, bar_y, bar_w = 28, 66, w - 56
-    segs, cx = [], bar_x
-    rows = [(k, v[0] / total, v[1]) for k, v in top]
-    if other > 0:
-        rows.append(("Other", other / total, "#475569"))
-    for i, (name, share, color) in enumerate(rows):
-        sw = bar_w * share
-        segs.append(f'<rect class="grow" x="{cx:.1f}" y="{bar_y}" width="{sw:.1f}" height="12" fill="{color}" '
-                    f'style="animation-delay:{0.15 + i * 0.07:.2f}s"/>')
-        cx += sw
-
-    legend = []
-    for i, (name, share, color) in enumerate(rows[:10]):
-        col, row = i % 2, i // 2
-        lx, ly = 30 + col * 222, 112 + row * 22
-        legend.append(
-            f'<g class="rise" style="animation-delay:{0.5 + i * 0.06:.2f}s">'
-            f'<circle cx="{lx + 5}" cy="{ly - 4}" r="5" fill="{color}"/>'
-            f'<text x="{lx + 18}" y="{ly}" font-family="{FONT}" font-size="13" fill="#E2E8F0">{esc(name)}</text>'
-            f'<text x="{lx + 200}" y="{ly}" text-anchor="end" font-family="{MONO}" font-size="12" '
-            f'fill="#94A3B8">{share * 100:.1f}%</text></g>'
-        )
-    body = defs_common(uid) + f"""
-  <style>
-    .grow {{ transform-box: view-box; transform-origin: {bar_x}px 0;
-            animation: grow 1.2s cubic-bezier(.2,.8,.2,1) both; }}
-    @keyframes grow {{ from {{ transform: scaleX(0); }} }}
-  </style>""" + backdrop(uid, w, h, [(440, 20, 90, "#C026D3"), (40, 200, 100, "#0891B2"),
-                                    (260, 230, 70, "#4F46E5")]) + f"""
-  {glass(uid, 1, 1, w - 2, h - 2, rx=22)}
-  <text class="rise" x="28" y="45" font-family="{FONT}" font-size="17" font-weight="700" fill="#F1F5F9">Most used languages</text>
-  <clipPath id="{uid}-bar"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="12" rx="6"/></clipPath>
-  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="12" rx="6" fill="#fff" fill-opacity=".08"/>
-  <g clip-path="url(#{uid}-bar)">{''.join(segs)}</g>
-  {''.join(legend)}"""
-    return svg(w, h, "Most used languages", body)
 
 
 # ---------------------------------------------------------------- hero
@@ -435,7 +350,7 @@ def tech() -> str:
     return svg(w, h, "Tech stack: integration, backend, testing, data, cloud and AI", body)
 
 
-# ---------------------------------------------------------------- projects
+# ---------------------------------------------------------------- projects (bento grid)
 
 PROJECT_ICONS = {
     "package": '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
@@ -445,28 +360,37 @@ PROJECT_ICONS = {
           '<path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
     "flask": '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
-    "calendar": ICONS["calendar"],
+    "calendar": '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
 }
 
+# (icon, accent, title, description, tags, extra)   extra: "pipeline" | (number, label) | None
 PROJECTS = [
     ("package", "#818CF8", "Order integration",
-     "Java REST intake, Kafka and Camel routing with idempotent consumer, wire tap and dead-letter topic; rebuilt in Python.",
-     ["Spring Boot", "Camel", "Kafka", "FastAPI"]),
+     "Java REST intake, Kafka and Camel routing with idempotent consumer, wire tap and dead-letter topic; "
+     "the same flow rebuilt in Python.",
+     ["spring-boot", "camel", "kafka", "fastapi"], "pipeline"),
     ("bot", "#F0ABFC", "AI code-review agent",
      "LLM pull-request reviewer that posts line-level GitHub comments; typed output checked against the diff.",
-     ["Python", "Claude API", "GitHub Actions"]),
-    ("db", "#38BDF8", "MySQL to Snowflake pipeline",
-     "Airbyte CDC, dbt staging and marts, and 31 automated data-quality checks.",
-     ["SQL", "dbt", "Snowflake", "Airbyte"]),
-    ("flask", "#4ADE80", "Integration & test POCs",
-     "10 POCs around one retailer: REST API design, Playwright and Maestro tests, SQL, Kafka retries, AWS, Docker.",
-     ["Python", "Playwright", "SQL", "Docker"]),
+     ["python", "claude-api", "github-actions"], None),
+    ("db", "#38BDF8", "MySQL → Snowflake pipeline",
+     "Airbyte CDC, dbt staging and marts, automated data-quality checks.",
+     ["sql", "dbt", "snowflake", "airbyte"], ("31", "quality checks")),
+    ("flask", "#4ADE80", "Integration & test-automation POCs",
+     "Built around one retailer: REST API design, Playwright and Maestro tests, SQL, Kafka retries, AWS "
+     "and a Docker capstone.",
+     ["python", "playwright", "maestro", "docker"], ("10", "POCs")),
     ("layers", "#FBBF24", "Start-up SaaS designs",
-     "Five full-stack system designs: billing, RAG assistant, e-commerce, support and analytics.",
-     ["Next.js", "TypeScript", "PostgreSQL"]),
+     "Full-stack system designs: billing, RAG assistant, e-commerce, support and analytics.",
+     ["nextjs", "typescript", "postgresql"], ("5", "designs")),
     ("calendar", "#FB7185", "GrabSlot",
      "Multi-tenant court-booking platform with payments and role-based access.",
-     ["TypeScript", "Next.js", "Prisma"]),
+     ["typescript", "nextjs", "prisma"], None),
+]
+
+BENTO = [  # rows of (project index, width); row height
+    ([(0, 586), (1, 400)], 214),
+    ([(2, 400), (3, 586)], 214),
+    ([(4, 493), (5, 493)], 184),
 ]
 
 
@@ -481,80 +405,346 @@ def _wrap(text: str, width: int) -> list[str]:
     return lines + ([cur] if cur else [])
 
 
+def _pipeline(x: float, y: float, accent: str) -> str:
+    """Mini REST -> Kafka -> Camel -> topic flow with a dead-letter branch (x, y = top-left)."""
+    nodes = [("REST", x + 40, y + 8, accent), ("Kafka", x + 140, y + 50, accent),
+             ("Camel", x + 40, y + 92, accent), ("orders", x + 140, y + 134, accent),
+             ("DLT", x - 50, y + 134, "#FB7185")]
+    out = []
+    for n, (a, b) in enumerate([(0, 1), (1, 2), (2, 3), (2, 4)]):
+        _, x1, y1, _ = nodes[a]
+        _, x2, y2, col = nodes[b]
+        my = (y1 + y2) / 2
+        d = f"M{x1},{y1} C{x1},{my} {x2},{my} {x2},{y2}"
+        dash = "2 5" if b == 4 else "4 6"
+        out.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-opacity=".5" stroke-width="1.6" '
+                   f'stroke-dasharray="{dash}" class="march"/>')
+        if b != 4:
+            out.append(f'<circle r="3.5" fill="{accent}"><animateMotion dur="2.4s" begin="-{n * 0.8}s" '
+                       f'repeatCount="indefinite" path="{d}"/></circle>')
+    for label, cx, cy, col in nodes:
+        nw = 22 + len(label) * 7.5
+        out.append(f'<rect x="{cx - nw / 2:.0f}" y="{cy - 13}" width="{nw:.0f}" height="26" rx="8" fill="#0D1117" '
+                   f'stroke="{col}" stroke-opacity=".6"/>'
+                   f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{MONO}" font-size="11.5" '
+                   f'fill="{"#FDA4AF" if col != accent else "#E6EDF3"}">{esc(label)}</text>')
+    return "".join(out)
+
+
 def projects() -> str:
-    uid, w = "proj", 1000
-    pad, gap, cols, ch = 24, 16, 3, 226
-    cw = (w - 2 * pad - (cols - 1) * gap) / cols
-    rows = (len(PROJECTS) + cols - 1) // cols
-    h = 2 * pad + rows * ch + (rows - 1) * gap
-    parts = []
-    for i, (icon, accent, title, desc, tags) in enumerate(PROJECTS):
-        x = pad + (i % cols) * (cw + gap)
-        y = pad + (i // cols) * (ch + gap)
-        clip = f"{uid}-c{i}"
-        lines = "".join(
-            f'<tspan x="{x + 22:.0f}" dy="{0 if j == 0 else 19}">{esc(t)}</tspan>'
-            for j, t in enumerate(_wrap(desc, 42)[:4])
-        )
-        tx, ty, pills = x + 22, y + ch - 46, []
-        for tag in tags:
-            pw = 16 + len(tag) * 6.3
-            if tx + pw > x + cw - 18:
-                tx, ty = x + 22, ty + 28
-            pills.append(
-                f'<rect x="{tx:.0f}" y="{ty}" width="{pw:.0f}" height="22" rx="11" fill="{accent}" fill-opacity=".14" '
-                f'stroke="{accent}" stroke-opacity=".35"/>'
-                f'<text x="{tx + pw / 2:.0f}" y="{ty + 15}" text-anchor="middle" font-family="{FONT}" font-size="11.5" '
-                f'fill="#E2E8F0">{esc(tag)}</text>'
+    w, gap = 1000, 14
+    h = sum(rh for _, rh in BENTO) + gap * (len(BENTO) - 1)
+    defs, cards, y, k = [], [], 0, 0
+    for row, rh in BENTO:
+        x = 0
+        for idx, cw in row:
+            icon, accent, title, desc, tags, extra = PROJECTS[idx]
+            gid = f"p{idx}"
+            defs.append(
+                f'<linearGradient id="{gid}-b" x1="0" y1="0" x2="1" y2="1">'
+                f'<stop offset="0" stop-color="{accent}" stop-opacity=".9">'
+                f'<animate attributeName="stop-opacity" values=".9;.35;.9" dur="{5 + idx}s" repeatCount="indefinite"/></stop>'
+                f'<stop offset=".45" stop-color="#30363D" stop-opacity=".6"/>'
+                f'<stop offset="1" stop-color="{accent}" stop-opacity=".25"/></linearGradient>'
+                f'<radialGradient id="{gid}-g" cx="1" cy="0" r="1">'
+                f'<stop offset="0" stop-color="{accent}" stop-opacity=".22"/>'
+                f'<stop offset=".6" stop-color="{accent}" stop-opacity="0"/></radialGradient>'
+                f'<clipPath id="{gid}-c"><rect x="{x}" y="{y}" width="{cw}" height="{rh}" rx="18"/></clipPath>'
             )
-            tx += pw + 6
-        # pills may have wrapped: shift block up so it stays inside the card
-        extra = ty - (y + ch - 46)
-        pill_svg = f'<g transform="translate(0,{-extra})">{"".join(pills)}</g>'
-        parts.append(
-            f'<g class="rise" style="animation-delay:{0.15 + i * 0.12:.2f}s">'
-            f'<clipPath id="{clip}"><rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="{ch}" rx="18"/></clipPath>'
-            f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="{ch}" rx="18" fill="#ffffff" fill-opacity=".06" '
-            f'stroke="url(#{uid}-edge)" stroke-width="1.2"/>'
-            f'<g clip-path="url(#{clip})">'
-            f'<circle class="halo" cx="{x + cw - 30:.0f}" cy="{y + 20}" r="70" fill="{accent}" '
-            f'style="animation-delay:{-i * 1.1:.1f}s"/>'
-            f'<rect x="{x:.0f}" y="{y}" width="{cw:.0f}" height="3" fill="{accent}"/>'
-            f'<rect class="scan" x="{x:.0f}" y="{y}" width="{cw * 0.35:.0f}" height="3" fill="#ffffff" '
-            f'style="animation-delay:{i * 0.5:.1f}s"/></g>'
-            f'<rect x="{x + 22:.0f}" y="{y + 24}" width="40" height="40" rx="12" fill="{accent}" fill-opacity=".16" '
-            f'stroke="{accent}" stroke-opacity=".45"/>'
-            f'<g transform="translate({x + 30:.0f},{y + 32})" fill="none" stroke="{accent}" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round">{PROJECT_ICONS[icon]}</g>'
-            f'<text x="{x + 22:.0f}" y="{y + 92}" font-family="{FONT}" font-size="17" font-weight="700" '
-            f'fill="#F8FAFC">{esc(title)}</text>'
-            f'<text x="{x + 22:.0f}" y="{y + 118}" font-family="{FONT}" font-size="13" fill="#94A3B8">{lines}</text>'
-            f'{pill_svg}</g>'
-        )
-    body = defs_common(uid) + f"""
+            side = 250 if extra == "pipeline" else (130 if extra else 0)
+            chars = int((cw - 48 - side) / 6.9)
+            max_lines = 4 if rh > 200 else 2
+            lines = "".join(
+                f'<tspan x="{x + 24}" dy="{0 if j == 0 else 19}">{esc(t)}</tspan>'
+                for j, t in enumerate(_wrap(desc, chars)[:max_lines])
+            )
+            extra_svg = ""
+            if extra == "pipeline":
+                extra_svg = _pipeline(x + cw - 200, y + 28, accent)
+            elif extra:
+                num, label = extra
+                extra_svg = (
+                    f'<text x="{x + cw - 28}" y="{y + rh / 2 + 18:.0f}" text-anchor="end" font-family="{FONT}" '
+                    f'font-size="68" font-weight="800" fill="url(#shim)">{esc(num)}</text>'
+                    f'<text x="{x + cw - 30}" y="{y + rh / 2 + 42:.0f}" text-anchor="end" font-family="{MONO}" '
+                    f'font-size="12" fill="#8B949E">{esc(label)}</text>'
+                )
+            tag_svg = "".join(
+                f'<tspan fill="{accent}">#</tspan><tspan fill="#C9D1D9">{esc(t)}</tspan><tspan>   </tspan>'
+                for t in tags
+            )
+            cards.append(
+                f'<g class="rise" style="animation-delay:{0.1 + k * 0.12:.2f}s">'
+                f'<rect x="{x}" y="{y}" width="{cw}" height="{rh}" rx="18" fill="#0D1117"/>'
+                f'<g clip-path="url(#{gid}-c)"><rect x="{x}" y="{y}" width="{cw}" height="{rh}" fill="url(#{gid}-g)"/>'
+                f'<rect class="beam" x="{x}" y="{y + rh - 2}" width="{cw * .3:.0f}" height="2" fill="{accent}" '
+                f'style="animation-delay:{k * 0.7:.1f}s"/></g>'
+                f'<rect x="{x + .75}" y="{y + .75}" width="{cw - 1.5}" height="{rh - 1.5}" rx="17.5" fill="none" '
+                f'stroke="url(#{gid}-b)" stroke-width="1.5"/>'
+                f'<text x="{x + 24}" y="{y + 40}" font-family="{MONO}" font-size="12" fill="{accent}">'
+                f'0{idx + 1}</text>'
+                f'<g transform="translate({x + 54},{y + 24})" fill="none" stroke="{accent}" stroke-width="1.7" '
+                f'stroke-linecap="round" stroke-linejoin="round">{PROJECT_ICONS[icon]}</g>'
+                f'<text x="{x + 24}" y="{y + 82}" font-family="{FONT}" font-size="19" font-weight="700" '
+                f'fill="#F0F6FC">{esc(title)}</text>'
+                f'<text x="{x + 24}" y="{y + 108}" font-family="{FONT}" font-size="13" fill="#8B949E">{lines}</text>'
+                f'<text x="{x + 24}" y="{y + rh - 24}" font-family="{MONO}" font-size="12">{tag_svg}</text>'
+                f'{extra_svg}</g>'
+            )
+            x += cw + gap
+            k += 1
+        y += rh + gap
+    body = f"""
+  <defs>
+    <linearGradient id="shim" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0" spreadMethod="reflect">
+      <stop offset="0" stop-color="#A5B4FC"/><stop offset=".5" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="600 0" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    {''.join(defs)}
+  </defs>
   <style>
-    .halo {{ opacity: .10; animation: halo 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
-    .scan {{ opacity: .0; animation: scan 4s ease-in-out infinite; transform-box: fill-box; }}
-    @keyframes halo {{ 50% {{ opacity: .22; transform: scale(1.25); }} }}
-    @keyframes scan {{ 0% {{ opacity: 0; transform: translateX(0); }} 20% {{ opacity: .8; }}
-                       60%, 100% {{ opacity: 0; transform: translateX(260px); }} }}
-  </style>""" + backdrop(uid, w, h, [(150, 60, 120, "#4F46E5"), (850, 420, 140, "#0891B2"),
-                                    (950, 40, 100, "#C026D3"), (420, 480, 100, "#2563EB")]) + f"""
-  {''.join(parts)}"""
+    .rise {{ animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }}
+    .beam {{ opacity: 0; animation: beam 5s ease-in-out infinite; transform-box: fill-box; }}
+    .march {{ animation: march 1.2s linear infinite; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(12px); }} to {{ opacity: 1; transform: none; }} }}
+    @keyframes beam {{ 0% {{ opacity: 0; transform: translateX(0); }} 15% {{ opacity: 1; }}
+                       55%, 100% {{ opacity: 0; transform: translateX(240%); }} }}
+    @keyframes march {{ to {{ stroke-dashoffset: -20; }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+  </style>
+  {''.join(cards)}"""
     return svg(w, h, "Selected projects: " + "; ".join(p[2] for p in PROJECTS), body)
+
+
+# ---------------------------------------------------------------- dashboard (editor window)
+
+def dashboard(d: dict) -> str:
+    w, h = 1000, 320
+    year = dt.date.today().year
+    items = sorted(((k, v) for k, v in d["languages"].items() if k not in EXCLUDED_LANGUAGES),
+                   key=lambda kv: -kv[1][0])
+    total = sum(v[0] for _, v in items) or 1
+    top = items[:6]
+    rows = [(k, v[0] / total, v[1]) for k, v in top]
+    rest = 1 - sum(r[1] for r in rows)
+    if rest > 0.0005:
+        rows.append(("Other", rest, "#484F58"))
+
+    # terminal pane
+    stats_rows = [
+        ("total commits", f"{d['commits']:,}"),
+        (f"commits in {year}", f"{d['commits_year']:,}"),
+        ("repositories", str(d["repos"])),
+        ("languages", str(len(items))),
+    ]
+    term = [
+        f'<g class="type0"><text x="36" y="92" font-family="{MONO}" font-size="15">'
+        f'<tspan fill="#3FB950">sunil</tspan><tspan fill="#8B949E">@github</tspan>'
+        f'<tspan fill="#58A6FF"> ~ $ </tspan><tspan fill="#E6EDF3">gh stats --all-repos</tspan></text></g>'
+    ]
+    for i, (label, value) in enumerate(stats_rows):
+        yy = 136 + i * 34
+        dots = "." * (24 - len(label))
+        term.append(
+            f'<g class="rise" style="animation-delay:{1.3 + i * 0.25:.2f}s">'
+            f'<text x="36" y="{yy}" font-family="{MONO}" font-size="15"><tspan fill="#C9D1D9">{esc(label)}</tspan>'
+            f'<tspan fill="#30363D"> {dots}</tspan></text>'
+            f'<text x="440" y="{yy}" text-anchor="end" font-family="{MONO}" font-size="19" font-weight="700" '
+            f'fill="url(#shim2)">{esc(value)}</text></g>'
+        )
+    term.append(
+        f'<g class="rise" style="animation-delay:2.5s"><text x="36" y="282" font-family="{MONO}" font-size="15">'
+        f'<tspan fill="#3FB950">sunil</tspan><tspan fill="#8B949E">@github</tspan><tspan fill="#58A6FF"> ~ $</tspan>'
+        f'</text><rect class="cursor" x="194" y="268" width="9" height="18" fill="#E6EDF3"/></g>'
+    )
+
+    # donut pane
+    cx, cy, r = 650, 190, 82
+    circ = 2 * 3.14159265 * r
+    segs, offset = [], 0.0
+    for i, (name, share, color) in enumerate(rows):
+        seg = circ * share
+        segs.append(
+            f'<circle class="draw" cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="20" '
+            f'stroke-dasharray="{max(seg - 2, 0.5):.1f} {circ:.1f}" stroke-dashoffset="{-offset:.1f}" '
+            f'transform="rotate(-90 {cx} {cy})" style="animation-delay:{0.6 + i * 0.12:.2f}s"/>'
+        )
+        offset += seg
+    lead_name, lead_share, _ = rows[0]
+    legend = []
+    for i, (name, share, color) in enumerate(rows):
+        ly = 110 + i * 29
+        legend.append(
+            f'<g class="rise" style="animation-delay:{0.8 + i * 0.1:.2f}s">'
+            f'<rect x="790" y="{ly - 11}" width="12" height="12" rx="3" fill="{color}"/>'
+            f'<text x="812" y="{ly}" font-family="{FONT}" font-size="14" fill="#E6EDF3">{esc(name)}</text>'
+            f'<text x="964" y="{ly}" text-anchor="end" font-family="{MONO}" font-size="13" fill="#8B949E">'
+            f'{share * 100:.1f}%</text></g>'
+        )
+
+    body = f"""
+  <defs>
+    <linearGradient id="shim2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0" spreadMethod="reflect">
+      <stop offset="0" stop-color="#A5B4FC"/><stop offset=".5" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="400 0" dur="5s" repeatCount="indefinite"/>
+    </linearGradient>
+    <clipPath id="t0clip"><rect class="typer" x="36" y="70" width="420" height="30"/></clipPath>
+  </defs>
+  <style>
+    .rise {{ animation: rise .6s ease-out both; }}
+    .type0 {{ clip-path: url(#t0clip); }}
+    .typer {{ transform-box: fill-box; transform-origin: left; animation: typer 1.1s steps(34, end) .2s both; }}
+    .cursor {{ animation: blink 1s steps(1) infinite; }}
+    .draw {{ animation: draw 1.1s cubic-bezier(.3,.7,.2,1) both; }}
+    .spin {{ animation: spin 24s linear infinite; transform-box: fill-box; transform-origin: center; }}
+    @keyframes rise  {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+    @keyframes typer {{ from {{ transform: scaleX(0); }} to {{ transform: scaleX(1); }} }}
+    @keyframes blink {{ 50% {{ opacity: 0; }} }}
+    @keyframes draw  {{ from {{ stroke-dasharray: 0 {circ:.1f}; }} }}
+    @keyframes spin  {{ to {{ transform: rotate(360deg); }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+  </style>
+  <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="#0D1117" stroke="#30363D"/>
+  <path d="M.5 40V14.5A14 14 0 0 1 14.5 .5h{w - 29}a14 14 0 0 1 14 14V40z" fill="#161B22"/>
+  <line x1="0" y1="40" x2="{w}" y2="40" stroke="#30363D"/>
+  <circle cx="24" cy="20" r="6" fill="#FF5F57"/><circle cx="44" cy="20" r="6" fill="#FEBC2E"/><circle cx="64" cy="20" r="6" fill="#28C840"/>
+  <text x="{w / 2}" y="25" text-anchor="middle" font-family="{MONO}" font-size="12" fill="#8B949E">sunil@github: ~/stats</text>
+  <text x="{w - 24}" y="25" text-anchor="end" font-family="{MONO}" font-size="11" fill="#484F58">all repos · incl. private</text>
+  <line x1="500" y1="64" x2="500" y2="{h - 24}" stroke="#21262D"/>
+  {''.join(term)}
+  <text x="536" y="78" font-family="{MONO}" font-size="12" fill="#8B949E">// most used languages</text>
+  <circle class="spin" cx="{cx}" cy="{cy}" r="{r + 20}" fill="none" stroke="#30363D" stroke-dasharray="2 8"/>
+  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#161B22" stroke-width="20"/>
+  {''.join(segs)}
+  <text x="{cx}" y="{cy - 2}" text-anchor="middle" font-family="{FONT}" font-size="30" font-weight="800"
+        fill="url(#shim2)">{lead_share * 100:.0f}%</text>
+  <text x="{cx}" y="{cy + 20}" text-anchor="middle" font-family="{MONO}" font-size="12" fill="#8B949E">{esc(lead_name)}</text>
+  {''.join(legend)}"""
+    return svg(w, h, f"GitHub stats: {d['commits']} commits, {d['repos']} repositories, "
+                     f"{len(items)} languages; most used {lead_name}", body)
+
+
+# ---------------------------------------------------------------- typing line
+
+TYPING_LINES = [
+    "Enterprise integrations with Camel, webMethods & Kafka",
+    "REST APIs that retry safely and never lose data",
+    "Data pipelines: Airbyte → dbt → Snowflake",
+    "Test automation with Playwright & Maestro",
+]
+
+
+def typing() -> str:
+    w, h = 1000, 64
+    cw, x0, base = 11.0, 142, 39          # monospace advance at 18px, text start, baseline
+    n = len(TYPING_LINES)
+    slot = 100 / n
+    styles, lines = [], []
+    for i, text in enumerate(TYPING_LINES):
+        L = len(text)
+        s0 = i * slot
+        typed, hold, gone = s0 + slot * 0.42, s0 + slot * 0.86, s0 + slot * 0.97
+        frames = (f"0% {{ transform: scaleX(0); }} "
+                  f"{s0:.2f}% {{ transform: scaleX(0); animation-timing-function: steps({L}, end); }} "
+                  f"{typed:.2f}% {{ transform: scaleX(1); }} "
+                  f"{hold:.2f}% {{ transform: scaleX(1); animation-timing-function: steps({L}, end); }} "
+                  f"{gone:.2f}%, 100% {{ transform: scaleX(0); }}")
+        cur = (f"0% {{ transform: translateX(0); opacity: 0; }} "
+               + (f"{s0 - 0.01:.2f}% {{ transform: translateX(0); opacity: 0; }} " if i else "")
+               + f"{s0:.2f}% {{ transform: translateX(0); opacity: 1; animation-timing-function: steps({L}, end); }} "
+               f"{typed:.2f}% {{ transform: translateX({L * cw:.1f}px); opacity: 1; }} "
+               f"{hold:.2f}% {{ transform: translateX({L * cw:.1f}px); opacity: 1; animation-timing-function: steps({L}, end); }} "
+               f"{gone:.2f}% {{ transform: translateX(0); opacity: 1; }} "
+               f"{min(gone + 0.01, 100):.2f}%, 100% {{ transform: translateX(0); opacity: 0; }}")
+        styles.append(f"@keyframes clip{i} {{ {frames} }} @keyframes cur{i} {{ {cur} }} "
+                      f".c{i} {{ transform-box: fill-box; transform-origin: left; "
+                      f"animation: clip{i} 18s infinite both; }} "
+                      f".k{i} {{ animation: cur{i} 18s infinite both; }}")
+        default_clip = "" if i == 0 else ' style="transform: scaleX(0)"'
+        default_cur = f' style="transform: translateX({L * cw:.1f}px)"' if i == 0 else ' style="opacity: 0"'
+        lines.append(
+            f'<clipPath id="ty{i}"><rect class="c{i}" x="{x0}" y="14" width="{L * cw + 2:.1f}" height="36"{default_clip}/></clipPath>'
+            f'<text clip-path="url(#ty{i})" x="{x0}" y="{base}" font-family="{MONO}" font-size="18" '
+            f'textLength="{L * cw:.1f}" lengthAdjust="spacingAndGlyphs" fill="url(#tyg)">{esc(text)}</text>'
+            f'<g class="k{i}"{default_cur}><rect class="blink" x="{x0 + 2}" y="22" width="10" height="22" '
+            f'fill="#67E8F9"/></g>'
+        )
+    body = f"""
+  <defs>
+    <linearGradient id="tyg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E0F2FE"/><stop offset=".6" stop-color="#67E8F9"/><stop offset="1" stop-color="#F0ABFC"/>
+    </linearGradient>
+    <linearGradient id="tyb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#818CF8"><animate attributeName="stop-color" values="#818CF8;#22D3EE;#E879F9;#818CF8" dur="8s" repeatCount="indefinite"/></stop>
+      <stop offset=".5" stop-color="#30363D"/>
+      <stop offset="1" stop-color="#22D3EE"><animate attributeName="stop-color" values="#22D3EE;#E879F9;#818CF8;#22D3EE" dur="8s" repeatCount="indefinite"/></stop>
+    </linearGradient>
+  </defs>
+  <style>
+    .blink {{ animation: blink 1s steps(1) infinite; }}
+    @keyframes blink {{ 50% {{ opacity: 0; }} }}
+    {' '.join(styles)}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+  </style>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{(h - 2) / 2}" fill="#0D1117" stroke="url(#tyb)" stroke-width="1.5"/>
+  <text x="34" y="{base}" font-family="{MONO}" font-size="18"><tspan fill="#3FB950">~</tspan><tspan fill="#58A6FF"> $ </tspan><tspan fill="#8B949E">echo</tspan></text>
+  {''.join(lines)}"""
+    return svg(w, h, "; ".join(TYPING_LINES), body)
+
+
+# ---------------------------------------------------------------- footer
+
+def _wave(amp: float, phase: float, base: float, w: int = 1000, h: int = 170, length: float = 420) -> str:
+    pts = " ".join(f"L{x:.0f},{base + amp * math.sin(2 * math.pi * x / length + phase):.1f}"
+                   for x in range(0, w + 1, 10))
+    return "M" + pts[1:] + f" L{w},{h} L0,{h} Z"
+
+
+def footer() -> str:
+    w, h = 1000, 170
+    layers = [
+        ("#6366F1", .55, 18, 70, 9),
+        ("#0891B2", .65, 14, 92, 12),
+        ("url(#fg)", 1.0, 12, 112, 15),
+    ]
+    paths = []
+    for fill, op, amp, base, dur in layers:
+        a, b = _wave(amp, 0, base), _wave(amp, math.pi, base)
+        paths.append(f'<path d="{a}" fill="{fill}" fill-opacity="{op}">'
+                     f'<animate attributeName="d" values="{a};{b};{a}" dur="{dur}s" repeatCount="indefinite" '
+                     f'calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></path>')
+    body = f"""
+  <defs>
+    <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1E1B4B"/><stop offset=".5" stop-color="#3730A3"/><stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .glow {{ animation: glow 3s ease-in-out infinite; }}
+    @keyframes glow {{ 50% {{ opacity: .55; }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+  </style>
+  {''.join(paths)}
+  <text class="glow" x="{w / 2}" y="150" text-anchor="middle" font-family="{MONO}" font-size="14" fill="#E0F2FE"
+        letter-spacing="1">thanks for visiting · let's build something reliable</text>"""
+    return svg(w, h, "Thanks for visiting", body)
 
 
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
-    for name, build in (("hero", hero), ("tech", tech), ("projects", projects)):
+    builders = {"hero": hero, "typing": typing, "tech": tech, "projects": projects, "footer": footer}
+    for name, build in builders.items():
         (ASSETS / f"{name}.svg").write_text(build(), encoding="utf-8", newline="\n")
     if "--static-only" in sys.argv:
-        return
-    d = collect()
-    (ASSETS / "stats.svg").write_text(stats(d), encoding="utf-8", newline="\n")
-    (ASSETS / "languages.svg").write_text(languages(d), encoding="utf-8", newline="\n")
+        if not CACHE.exists():
+            print("no stats cache; dashboard not rebuilt")
+            return
+        d = json.loads(CACHE.read_text(encoding="utf-8"))
+    else:
+        d = collect()
+    (ASSETS / "dashboard.svg").write_text(dashboard(d), encoding="utf-8", newline="\n")
     print(f"repos={d['repos']} commits={d['commits']} commits_year={d['commits_year']} "
           f"languages={len(d['languages'])}")
 

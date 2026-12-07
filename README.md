@@ -3,9 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sunil994923">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=Enterprise+integrations+with+Camel%2C+webMethods+%26+Kafka;REST+APIs+that+retry+safely+and+never+lose+data;Data+pipelines%3A+Airbyte+%E2%86%92+dbt+%E2%86%92+Snowflake;Test+automation+with+Playwright+%26+Maestro" alt="Typing SVG" />
-  </a>
+  <img src="assets/typing.svg" alt="Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro" width="100%" />
 </p>
 
 <p align="center">
@@ -34,8 +32,7 @@
 ### 📊 GitHub at a glance
 
 <p align="center">
-  <img src="assets/stats.svg" alt="GitHub stats" width="49%" />
-  <img src="assets/languages.svg" alt="Most used languages" width="49%" />
+  <img src="assets/dashboard.svg" alt="GitHub stats across all repositories: commits, repositories, languages, and a chart of the most used languages" width="100%" />
 </p>
 
 <sub>Counted across all my repositories, private ones included. Last updated December 2026.</sub>
@@ -75,4 +72,4 @@ The quickest way to reach me is LinkedIn.
 
 <img src="https://komarev.com/ghpvc/?username=Sunil994923&color=0891B2&style=for-the-badge&label=PROFILE+VIEWS" alt="Profile views" />
 
-![footer](https://capsule-render.vercel.app/api?type=waving&color=0:0891B2,50:3730A3,100:1E1B4B&height=110&section=footer)
+<img src="assets/footer.svg" alt="Thanks for visiting" width="100%" />
