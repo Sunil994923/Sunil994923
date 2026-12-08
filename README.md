@@ -1,108 +1,104 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Sunil Kumar Thadapaneni, Software Engineer: integration, backend and data. Enterprise integrations with Camel, webMethods and Kafka; REST APIs that retry safely and never lose data; data pipelines from Airbyte to dbt to Snowflake; test automation with Playwright and Maestro." width="100%" />
+  <img src="assets/hero.svg" alt="Sunil Kumar Thadapaneni, Software Engineer: integration, backend and data. Open to work. Integrations that never lose data." width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="assets/connect.svg" alt="Connect on LinkedIn" height="46" /></a>&nbsp;
-  <a href="mailto:thadapanenisunil502@gmail.com"><img src="assets/email.svg" alt="Email thadapanenisunil502@gmail.com" height="46" /></a>
+  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="assets/linkedin.svg" alt="LinkedIn: connect and view my experience" height="64" /></a>&nbsp;&nbsp;
+  <a href="mailto:thadapanenisunil502@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/email.svg" /><img src="assets/light/email.svg" alt="Email thadapanenisunil502@gmail.com" height="64" /></picture></a>
 </p>
 
-### 👋 About me
+<br />
 
-**I connect business systems so that orders and data move between them reliably**: integration first, with backend services and data pipelines around it.
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/proof.svg" /><img src="assets/light/proof.svg" alt="Proof in numbers: 15+ interfaces migrated from webMethods to Apache Camel in production; 180+ automated tests (pytest, Playwright, Maestro, JUnit); 31 data-quality checks (dbt tests on every build); 10 integration POCs (REST, Kafka, AWS, Docker)." width="100%" /></picture>
 
-- 💼 **Software Engineer, Enterprise Integration at Vkraft Software Services** (2025 – present): production integrations with Apache Camel, webMethods and Kafka across retail, healthcare and supply-chain domains, including migrating 15+ webMethods interfaces to Camel
-- 🧱 **Outside work** I build the same patterns end to end: event-driven order services, an ELT pipeline into Snowflake, and an LLM code-review agent
-- 🎓 **B.Tech, Electronics and Communication Engineering** (2019 – 2023)
-- 🎯 **Open to** Software Engineer, Backend, Integration, Test Automation and Cloud Integration roles
+<br />
 
-<details>
-<summary><b>How I work</b></summary>
-<br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repos-heading.svg" /><img src="assets/light/repos-heading.svg" alt="Featured repositories" width="100%" /></picture>
 
-- **Integration patterns, not point-to-point glue:** idempotent consumers, routers, wire taps and dead-letter channels, so a retry never creates a duplicate and a failure never loses a message.
-- **Data mapping:** source-to-target payload transforms (JSLT, Velocity templates) checked against partner specifications.
-- **Testing the boundaries:** partner and end-to-end integration testing at work; unit, contract, UI and data-quality tests in my projects, run in CI.
-- **Troubleshooting in production:** following a message across systems and logs, and using Grafana dashboards for root-cause analysis.
-- **Leaving things reusable:** documented routes and READMEs, so the next person can run and change them.
-
-</details>
-
-### 📌 Proof in numbers
-
-<p align="center">
-  <img src="assets/highlights.svg" alt="Proof in numbers: 15+ interfaces migrated from webMethods to Apache Camel in production; 180+ automated tests (pytest, Playwright, Maestro, JUnit); 31 data-quality checks (dbt tests on every pipeline build); 10 integration POCs (REST, Kafka, AWS, Docker)." width="100%" />
-</p>
-
-### 🚀 Selected projects
-
-<p align="center">
-  <img src="assets/projects.svg" alt="Selected projects: Order integration (Spring Boot, Camel, Kafka, FastAPI); AI code-review agent (Python, Claude API, GitHub Actions); MySQL to Snowflake pipeline (Airbyte, dbt, 31 data-quality checks); Integration and test-automation POCs (10 POCs); Start-up SaaS designs (5 system designs); GrabSlot multi-tenant court booking (TypeScript, Next.js, Prisma)." width="100%" />
-</p>
-
-<p align="center">
-  <img src="assets/architecture/order-integration-hub.svg" alt="Order integration hub architecture: client posts an order to a Spring REST API, which publishes to the Kafka topic orders.inbound; a Camel processor de-duplicates (idempotent consumer), enriches and routes each order to orders.express or orders.standard, copies high-value orders to orders.review with a wire tap, and sends failures to orders.dlq." width="100%" />
+<p>
+  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/order-integration-hub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-order-integration-hub.svg" /><img src="assets/light/repo-order-integration-hub.svg" alt="order-integration-hub (Java)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/python-order-integration-platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-python-order-integration-platform.svg" /><img src="assets/light/repo-python-order-integration-platform.svg" alt="python-order-integration-platform (Python)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/ai-code-review-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-ai-code-review-agent.svg" /><img src="assets/light/repo-ai-code-review-agent.svg" alt="ai-code-review-agent (Python)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/snowflake-data-engineering/tree/main/mysql-snowflake-pipeline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-mysql-snowflake-pipeline.svg" /><img src="assets/light/repo-mysql-snowflake-pipeline.svg" alt="mysql-snowflake-pipeline (Python)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/integration-backend-pocs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-integration-backend-pocs.svg" /><img src="assets/light/repo-integration-backend-pocs.svg" alt="integration-backend-pocs (Python)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/integration-knowledge-base"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-integration-knowledge-base.svg" /><img src="assets/light/repo-integration-knowledge-base.svg" alt="integration-knowledge-base (Apache Camel)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/devops-cloud-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-devops-cloud-labs.svg" /><img src="assets/light/repo-devops-cloud-labs.svg" alt="devops-cloud-labs (Python)" width="49%" /></picture></a>
+  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/system-designs/startup-saas"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-startup-saas.svg" /><img src="assets/light/repo-startup-saas.svg" alt="startup-saas (System design)" width="49%" /></picture></a>
 </p>
 
 <details>
-<summary><b>Project deep-dives</b>: the problem, what I built, how it is proven, with architecture diagrams</summary>
-<br>
+<summary><b>Architecture of selected projects</b></summary>
+<br />
 
-**Order integration hub** · `Java 21` `Spring Boot` `Apache Camel` `Kafka`
-- **Problem:** Kafka delivers messages at least once and downstream systems fail, yet no order may be duplicated or lost.
-- **Built:** REST intake → Kafka → a Camel route with an idempotent consumer, content enricher, content-based router, a wire tap for high-value review, and a dead-letter topic that keeps the original payload for replay. The same flow is rebuilt in Python (FastAPI, Kafka, SQLite) with retries and a DLQ.
-- **Proof:** JUnit tests run in CI on every change; the Python version has its own pytest suite.
+**`order-integration-hub`**
 
-**AI code-review agent** · `Python` `Claude API` `Pydantic` `GitHub Actions`
-- **Problem:** chat-style AI reviewers return free text and comment on lines that are not in the diff, so GitHub rejects the review.
-- **Built:** typed, schema-checked output; every finding is checked against the lines that actually changed; PR text is handled as data to resist prompt injection; one review per PR with inline comments, as a CLI or a GitHub Action.
-- **Proof:** tests run in CI.
+```mermaid
+flowchart LR
+  C([Client]) -->|POST /orders| API[REST API<br/>validation]
+  API --> K[(orders.inbound<br/>Kafka)]
+  K --> CM{{Camel route<br/>idempotent · enrich}}
+  CM -->|express| E[(orders.express)]
+  CM -->|standard| S[(orders.standard)]
+  CM -.->|wire tap| R[(orders.review)]
+  CM -.->|retries exhausted| D[(orders.dlq)]
+```
 
-<img src="assets/architecture/ai-code-review-agent.svg" alt="AI code-review agent architecture: a GitHub pull request diff is parsed with line numbers, filtered by ignore rules and a size budget, reviewed by Claude with structured output, validated against the changed lines, and rendered as one review with inline comments posted back to the pull request." width="100%" />
+<sub>No duplicates (idempotent consumer) · no silent loss (retries, then `orders.dlq`) · full traceability (wire tap to `orders.review`)</sub>
 
-**MySQL → Snowflake pipeline** · `Airbyte` `dbt` `Snowflake` `MySQL`
-- **Problem:** analytics needs a clean, de-duplicated copy of an operational database, without hand-written exports.
-- **Built:** Airbyte CDC from the MySQL binlog into `RAW`, dbt staging views that keep the latest version of each row, marts (`fct_orders`, `dim_customers`, `daily_revenue`), and least-privilege roles for loading, transforming and reporting.
-- **Proof:** 31 data-quality checks; the whole dbt project runs end to end on DuckDB in CI, with no cloud credentials.
+**`ai-code-review-agent`**
 
-<img src="assets/architecture/mysql-snowflake-pipeline.svg" alt="MySQL to Snowflake ELT pipeline architecture: MySQL binlog changes are replicated by Airbyte CDC into the RAW schema, modelled by dbt into STAGING views and ANALYTICS marts read by BI, with 31 dbt data-quality tests that also run on DuckDB in CI." width="100%" />
+```mermaid
+sequenceDiagram
+  autonumber
+  participant GH as GitHub PR
+  participant GA as GitHub Actions
+  participant AG as Review agent
+  participant CL as Claude API
+  GH->>GA: pull request opened
+  GA->>AG: run with the diff
+  AG->>CL: diff + review prompt
+  CL-->>AG: typed findings
+  AG->>AG: keep findings that match the diff
+  AG->>GH: line-level comments
+```
 
-**Integration & test-automation POCs** · `Python` `Playwright` `Maestro` `Docker`
-- Ten POCs around one fictional retailer: REST catalog API, Playwright UI tests, Maestro mobile flows, SQL, Kafka retries with a dead-letter topic, AWS, an Airbyte connector, a TypeScript client and a Docker capstone.
+<sub>Typed findings, not free text · every finding checked against the diff · comments land on the changed line</sub>
+
+**`mysql-snowflake-pipeline`**
+
+```mermaid
+flowchart LR
+  M[(MySQL)] -->|CDC| A[Airbyte]
+  A --> RAW[(Snowflake<br/>raw)]
+  RAW --> STG[dbt staging]
+  STG --> MART[(dbt marts)]
+  STG -.-> T{{31 dbt tests}}
+  MART -.-> T
+```
+
+<sub>Incremental (Airbyte CDC) · layered (dbt staging, then marts) · 31 data-quality checks on every build</sub>
 
 </details>
 
-<sub>🔒 These repositories are private for now. I am happy to walk through the code and architecture on a call.</sub>
+<br />
 
-### 🛠️ Tech stack
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/tech.svg" /><img src="assets/light/tech.svg" alt="Tech stack. Used at work: Apache Camel, Apache Kafka, webMethods, IBM API Gateway, REST APIs, Docker, Kubernetes, Jenkins, Grafana, Azure. Personal projects: Python, FastAPI, Java, Spring Boot, TypeScript, React, PostgreSQL, JUnit 5, pytest, Playwright, Maestro, Hypothesis, Snowflake, dbt, Airbyte, MySQL, SQL, GitHub Actions, Terraform, AWS, Claude API." width="100%" /></picture>
 
-<p align="center">
-  <img src="assets/tech.svg" alt="Tech stack. Used at work: Apache Camel, Apache Kafka, webMethods, IBM API Gateway, REST APIs, Docker, Kubernetes, Jenkins, Grafana, Azure. Personal projects: Python, FastAPI, Java, Spring Boot, TypeScript, React, PostgreSQL, JUnit 5, pytest, Playwright, Maestro, Hypothesis, Snowflake, dbt, Airbyte, MySQL, SQL, GitHub Actions, Terraform, AWS, Claude API." width="100%" />
-</p>
+<br />
 
-### 🧭 What I'm exploring
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/exploring.svg" /><img src="assets/light/exploring.svg" alt="What I am exploring: advanced Apache Camel (EIPs, error handling), deepening; event-driven Kafka (retries, dead letters), building; data pipelines (Airbyte, dbt, Snowflake), building; AI agents (Claude API, MCP, RAG), learning; full-stack apps (React, Next.js, TypeScript), learning." width="100%" /></picture>
 
-<p align="center">
-  <img src="assets/exploring.svg" alt="Currently exploring: advanced Apache Camel (EIPs, error handling), deepening; event-driven Kafka (retries, dead letters), building; data pipelines (Airbyte, dbt, Snowflake), building; AI agents (Claude API, MCP, RAG), learning; full-stack apps (React, Next.js, TypeScript), learning." width="100%" />
-</p>
+<br />
 
-### 📊 GitHub at a glance
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/glance.svg" /><img src="assets/light/glance.svg" alt="GitHub at a glance: commits this year and most used languages, across all repositories including private ones." width="100%" /></picture>
 
-<p align="center">
-  <img src="assets/dashboard.svg" alt="GitHub stats across all repositories: commits, repositories, languages, and a chart of the most used languages" width="100%" />
-</p>
+<br />
 
-<sub>Counted across all my repositories, private ones included. Last updated December 2026.</sub>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/certs.svg" /><img src="assets/light/certs.svg" alt="Certifications: AWS Certified Cloud Practitioner; Confluent Fundamentals for Apache Kafka; IBM webMethods Integration, B2B and API Gateway (basic courses)." width="100%" /></picture>
 
-### 📜 Certifications
+<br />
 
-<p align="center">
-  <img src="assets/certs.svg" alt="Certifications: AWS Certified Cloud Practitioner; Confluent Fundamentals for Apache Kafka; IBM webMethods Integration, B2B and API Gateway (basic courses)" width="100%" />
-</p>
-
-<p align="center">
-  <a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><img src="assets/footer.svg" alt="Let's build something reliable. Open to Backend, Integration, Test Automation and Cloud roles. Message me on LinkedIn." width="100%" /></a>
-</p>
+<a href="https://www.linkedin.com/in/sunil-kumar-thadapaneni-9b8655337/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/cta.svg" /><img src="assets/light/cta.svg" alt="Let's build something reliable. Open to Backend, Integration, Test Automation and Cloud roles. Message me on LinkedIn." width="100%" /></picture></a>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=Sunil994923&color=30363D&style=flat-square&label=profile+views" alt="Profile views" />

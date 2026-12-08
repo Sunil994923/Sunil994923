@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="66" viewBox="0 0 490 66" role="img" aria-label="integration-knowledge-base (Apache Camel)"><title>integration-knowledge-base (Apache Camel)</title>
+  <rect x=".75" y=".75" width="488.5" height="64.5" rx="12" fill="#FFFFFF" stroke="#D8DEE4" stroke-width="1.5"/>
+  <rect x="15.5" y="15.5" width="35" height="35" rx="9.7" fill="#4F46E5" fill-opacity=".10" stroke="#4F46E5" stroke-opacity=".32"/><g transform="translate(25.00,25.00) scale(0.6667)" fill="none" stroke="#4F46E5" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></g>
+  <text x="65" y="31" font-family="'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#4F46E5">integration-knowledge-base</text>
+  <circle cx="70" cy="46" r="4.5" fill="#E9A13B"/>
+  <text x="81" y="50.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="13" fill="#59636E">Apache Camel</text>
+  <text x="470" y="39" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" fill="#59636E">→</text>
+</svg>
