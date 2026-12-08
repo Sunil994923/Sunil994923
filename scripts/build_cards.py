@@ -253,6 +253,22 @@ def connect_button() -> str:
     return svg(w, h, "Connect on LinkedIn", body)
 
 
+EMAIL = "thadapanenisunil502@gmail.com"   # the public email already shown on the GitHub profile
+MAIL_ICON = '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>'
+
+
+def email_button() -> str:
+    w, h = 190, 46
+    body = f"""
+  <defs>{ACCENT_LINE}</defs>
+  <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{(h - 2) / 2}" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
+  <g transform="translate(20,11)" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round">{MAIL_ICON}</g>
+  <text x="52" y="29" font-family="{FONT}" font-size="15" font-weight="600" fill="#F0F6FC">Email me</text>
+  <text x="168" y="29" text-anchor="end" font-family="{FONT}" font-size="15" fill="#8B949E">↗</text>"""
+    return svg(w, h, f"Email {EMAIL}", body)
+
+
 CERTS = [
     ("AWS", "#FBBF24", "Certified Cloud Practitioner", ""),
     ("CONFLUENT", "#22D3EE", "Fundamentals for Apache Kafka", ""),
@@ -338,8 +354,8 @@ STATUS = {"deepening": "#818CF8", "building": "#22D3EE", "learning": "#F0ABFC"}
 EXPLORING = [
     ("Advanced Apache Camel", "EIPs, error handling", "deepening"),
     ("Event-driven Kafka", "retries, dead letters", "building"),
-    ("Snowflake & dbt", "CDC, modelling, quality", "building"),
-    ("AI integrations", "Claude API, MCP, RAG", "learning"),
+    ("Data pipelines", "Airbyte, dbt, Snowflake", "building"),
+    ("AI agents", "Claude API, MCP, RAG", "learning"),
     ("Full-stack apps", "React, Next.js, TypeScript", "learning"),
 ]
 
@@ -390,26 +406,172 @@ def exploring() -> str:
     return svg(w, h, "Currently exploring: " + "; ".join(f"{t} ({d}), {s}" for t, d, s in EXPLORING), body)
 
 
+# ---------------------------------------------------------------- architecture diagrams
+
+KIND = {"svc": "#818CF8", "topic": "#22D3EE", "store": "#38BDF8", "err": "#FB7185", "ext": "#8B949E",
+        "ai": "#F0ABFC", "test": "#4ADE80"}
+NODE_H = 52
+
+
+def _anchor(a: tuple, b: tuple) -> str:
+    """Edge path between two node boxes (x, y, w, ...): side to side if b is to the right, else top/bottom."""
+    ax, ay, aw = a[:3]
+    bx, by, bw = b[:3]
+    if bx >= ax + aw - 1:
+        x1, y1, x2, y2 = ax + aw, ay + NODE_H / 2, bx, by + NODE_H / 2
+        mx = (x1 + x2) / 2
+        return f"M{x1:.0f},{y1:.0f} C{mx:.0f},{y1:.0f} {mx:.0f},{y2:.0f} {x2 - 2:.0f},{y2:.0f}"
+    x1, x2 = ax + aw / 2, bx + bw / 2
+    if by > ay:
+        y1, y2 = ay + NODE_H, by
+    else:
+        y1, y2 = ay, by + NODE_H
+    my = (y1 + y2) / 2
+    return f"M{x1:.0f},{y1:.0f} C{x1:.0f},{my:.0f} {x2:.0f},{my:.0f} {x2:.0f},{y2 + (-2 if by > ay else 2):.0f}"
+
+
+def architecture(caption: str, title: str, h: int, nodes: dict, edges: list, extra: str = "") -> str:
+    """Boxes-and-arrows diagram on the shared surface. edges: (from, to, style) with style flow | dash | err,
+    or (None, path, style, label) for a hand-drawn path."""
+    w = 1000
+    markers = "".join(
+        f'<marker id="ar-{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" '
+        f'orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="{c}"/></marker>' for k, c in
+        (("flow", "#6E7681"), ("dash", "#22D3EE"), ("err", "#FB7185")))
+    lines, dots = [], []
+    for n, e in enumerate(edges):
+        if e[0] is None:
+            d, style = e[1], e[2]
+        else:
+            d, style = _anchor(nodes[e[0]], nodes[e[1]]), e[2]
+        col = {"flow": "#6E7681", "dash": "#22D3EE", "err": "#FB7185"}[style]
+        dash = '' if style == "flow" else ' stroke-dasharray="5 5"'
+        lines.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-opacity=".8" stroke-width="1.5"{dash} '
+                     f'marker-end="url(#ar-{style})"/>')
+        if style == "flow":
+            dots.append(f'<circle r="3" fill="#22D3EE"><animateMotion dur="2.6s" begin="{n * .35:.2f}s" '
+                        f'repeatCount="indefinite" path="{d}"/></circle>')
+        if len(e) > 3:
+            lx, ly, text = e[3]
+            lines.append(f'<text x="{lx}" y="{ly}" text-anchor="middle" font-family="{MONO}" font-size="11" '
+                         f'fill="{col}">{esc(text)}</text>')
+    boxes = []
+    for i, (key, (x, y, bw, name, sub, kind)) in enumerate(nodes.items()):
+        col = KIND[kind]
+        boxes.append(
+            f'<g class="rise" style="animation-delay:{0.05 + i * 0.07:.2f}s">'
+            f'<rect x="{x}" y="{y}" width="{bw}" height="{NODE_H}" rx="10" fill="#161B22" stroke="{col}" '
+            f'stroke-opacity=".7"/>'
+            f'<rect x="{x}" y="{y + 12}" width="3" height="{NODE_H - 24}" rx="1.5" fill="{col}"/>'
+            f'<text x="{x + bw / 2:.0f}" y="{y + 22}" text-anchor="middle" font-family="{FONT}" font-size="13.5" '
+            f'font-weight="700" fill="#F0F6FC">{esc(name)}</text>'
+            f'<text x="{x + bw / 2:.0f}" y="{y + 40}" text-anchor="middle" font-family="{MONO}" font-size="10.5" '
+            f'fill="#8B949E">{esc(sub)}</text></g>')
+    body = f"""
+  <defs>{ACCENT_LINE}{markers}</defs>
+  <style>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .dots {{ display: none; }} }}
+  </style>
+  {surface(w, h)}
+  <text x="24" y="30" font-family="{MONO}" font-size="12" fill="#8B949E">// {esc(caption)}</text>
+  {extra}
+  {''.join(lines)}
+  <g class="dots">{''.join(dots)}</g>
+  {''.join(boxes)}"""
+    return svg(w, h, title, body)
+
+
+def arch_order_hub() -> str:
+    n = {
+        "client": (24, 108, 112, "Client", "POST /api/orders", "ext"),
+        "api": (166, 108, 150, "REST API", "Spring · validation", "svc"),
+        "inbound": (346, 108, 150, "orders.inbound", "Kafka topic", "topic"),
+        "proc": (528, 108, 180, "Camel processor", "idempotent · enricher", "svc"),
+        "express": (810, 52, 166, "orders.express", "router: EXPRESS", "topic"),
+        "standard": (810, 164, 166, "orders.standard", "router: STANDARD", "topic"),
+        "review": (452, 212, 160, "orders.review", "wire tap · high value", "topic"),
+        "dlq": (628, 212, 160, "orders.dlq", "retries exhausted", "err"),
+    }
+    e = [("client", "api", "flow"), ("api", "inbound", "flow"), ("inbound", "proc", "flow"),
+         ("proc", "express", "flow"), ("proc", "standard", "flow"), ("proc", "review", "dash"),
+         ("proc", "dlq", "err")]
+    return architecture("order-integration-hub · Java 21 · Spring Boot · Camel · Kafka",
+                        "Order integration hub architecture: client posts an order to a Spring REST API, which "
+                        "publishes to the Kafka topic orders.inbound; a Camel processor de-duplicates (idempotent "
+                        "consumer), enriches and routes each order to orders.express or orders.standard, copies "
+                        "high-value orders to orders.review with a wire tap, and sends failures to orders.dlq.",
+                        284, n, e)
+
+
+def arch_code_review() -> str:
+    y = 92
+    n = {
+        "pr": (20, y, 136, "GitHub PR", "metadata + .diff", "ext"),
+        "parser": (180, y, 140, "Diff parser", "line-number map", "svc"),
+        "select": (344, y, 150, "Selector", "ignore · size budget", "svc"),
+        "llm": (518, y, 140, "Claude", "structured output", "ai"),
+        "valid": (682, y, 140, "Validator", "findings vs. diff", "svc"),
+        "render": (846, y, 134, "Renderer", "inline comments", "svc"),
+    }
+    back = f"M913,{y + NODE_H} C913,{y + 120} 88,{y + 120} 88,{y + NODE_H + 2}"
+    e = [("pr", "parser", "flow"), ("parser", "select", "flow"), ("select", "llm", "flow"),
+         ("llm", "valid", "flow"), ("valid", "render", "flow"),
+         (None, back, "dash", (500, y + 116, "one review per PR, posted back to GitHub"))]
+    return architecture("ai-code-review-agent · Python · Claude API · Pydantic · GitHub Actions",
+                        "AI code-review agent architecture: a GitHub pull request diff is parsed with line numbers, "
+                        "filtered by ignore rules and a size budget, reviewed by Claude with structured output, "
+                        "validated against the changed lines, and rendered as one review with inline comments "
+                        "posted back to the pull request.",
+                        236, n, e)
+
+
+def arch_pipeline() -> str:
+    y = 76
+    n = {
+        "mysql": (20, y, 130, "MySQL 8.4", "binlog · ROW", "store"),
+        "airbyte": (178, y, 130, "Airbyte", "CDC · dedupe", "svc"),
+        "raw": (336, y, 130, "RAW", "LOADER role", "store"),
+        "stg": (494, y, 140, "STAGING", "dbt views", "svc"),
+        "an": (662, y, 140, "ANALYTICS", "dbt marts", "store"),
+        "bi": (830, y, 150, "BI / analysts", "REPORTER role", "ext"),
+        "tests": (560, 176, 176, "dbt tests", "31 checks · CI on DuckDB", "test"),
+    }
+    e = [("mysql", "airbyte", "flow"), ("airbyte", "raw", "flow"), ("raw", "stg", "flow"),
+         ("stg", "an", "flow"), ("an", "bi", "flow"), ("tests", "stg", "dash"), ("tests", "an", "dash")]
+    return architecture("mysql-snowflake-pipeline · Airbyte · dbt · Snowflake",
+                        "MySQL to Snowflake ELT pipeline architecture: MySQL binlog changes are replicated by Airbyte "
+                        "CDC into the RAW schema, modelled by dbt into STAGING views and ANALYTICS marts read by BI, "
+                        "with 31 dbt data-quality tests that also run on DuckDB in CI.",
+                        252, n, e)
+
+
 # ---------------------------------------------------------------- tech stack
 
 ICON_DATA = json.loads((pathlib.Path(__file__).with_name("icons.json")).read_text(encoding="utf-8"))["icons"]
 
+# (name, simple-icons slug or None, used at work). Work flags follow
+# personal-vault/resume/master/skills-inventory.md; everything else is from personal projects.
 STACK = [
-    ("Integration", "#818CF8", [("Apache Camel", "apache"), ("Apache Kafka", "apachekafka"),
-                                ("webMethods", None), ("IBM API Gateway", None), ("REST APIs", None)]),
-    ("Backend & Web", "#22D3EE", [("Python", "python"), ("FastAPI", "fastapi"), ("Java", "openjdk"),
-                                  ("Spring Boot", "springboot"), ("TypeScript", "typescript"), ("React", "react"),
-                                  ("PostgreSQL", "postgresql")]),
-    ("Testing", "#4ADE80", [("Playwright", None), ("Maestro", None), ("pytest", "pytest"), ("Hypothesis", None)]),
-    ("Data", "#38BDF8", [("Snowflake", "snowflake"), ("dbt", None), ("Airbyte", "airbyte"), ("MySQL", "mysql"),
-                         ("SQL", None)]),
-    ("Cloud & AI", "#F0ABFC", [("AWS", None), ("Docker", "docker"), ("GitHub Actions", "githubactions"),
-                               ("Claude API", "claude")]),
+    ("Integration", "#818CF8", [("Apache Camel", "apache", 1), ("Apache Kafka", "apachekafka", 1),
+                                ("webMethods", None, 1), ("IBM API Gateway", None, 1), ("REST APIs", None, 1)]),
+    ("Backend & Web", "#22D3EE", [("Python", "python", 0), ("FastAPI", "fastapi", 0), ("Java", "openjdk", 0),
+                                  ("Spring Boot", "springboot", 0), ("TypeScript", "typescript", 0),
+                                  ("React", "react", 0), ("PostgreSQL", "postgresql", 0)]),
+    ("Testing", "#4ADE80", [("JUnit 5", "junit5", 0), ("pytest", "pytest", 0), ("Playwright", None, 0),
+                            ("Maestro", None, 0), ("Hypothesis", None, 0)]),
+    ("Data", "#38BDF8", [("Snowflake", "snowflake", 0), ("dbt", None, 0), ("Airbyte", "airbyte", 0),
+                         ("MySQL", "mysql", 0), ("SQL", None, 0)]),
+    ("DevOps", "#FBBF24", [("Docker", "docker", 1), ("Kubernetes", "kubernetes", 1), ("Jenkins", "jenkins", 1),
+                           ("Grafana", "grafana", 1), ("GitHub Actions", "githubactions", 0),
+                           ("Terraform", "terraform", 0)]),
+    ("Cloud & AI", "#F0ABFC", [("Azure", None, 1), ("AWS", None, 0), ("Claude API", "claude", 0)]),
 ]
 
 
 MONOGRAMS = {"webMethods": "wM", "IBM API Gateway": "GW", "REST APIs": "API", "Playwright": "PW",
-             "Maestro": "M", "Hypothesis": "H", "dbt": "dbt", "SQL": "SQL", "AWS": "AWS"}
+             "Maestro": "M", "Hypothesis": "H", "dbt": "dbt", "SQL": "SQL", "AWS": "AWS", "Azure": "Az"}
 
 
 def _icon_colour(hexcode: str) -> str:
@@ -425,12 +587,18 @@ def _icon_colour(hexcode: str) -> str:
 
 def tech() -> str:
     uid, w = "tech", 1000
-    pad, row_h, tile_h, label_w = 30, 58, 40, 150
-    h = pad * 2 + row_h * len(STACK) - (row_h - tile_h)
-    parts = []
+    pad, row_h, tile_h, label_w, top = 30, 58, 40, 150, 34
+    h = pad * 2 + top + row_h * len(STACK) - (row_h - tile_h)
+    parts = [
+        f'<text x="{pad}" y="{pad + 8}" font-family="{MONO}" font-size="12" fill="#8B949E">// tech stack</text>'
+        f'<g font-family="{FONT}" font-size="12.5" fill="#8B949E">'
+        f'<circle cx="{w - 290}" cy="{pad + 4}" r="4" fill="#4ADE80"/><text x="{w - 280}" y="{pad + 8}">used at work</text>'
+        f'<circle cx="{w - 166}" cy="{pad + 4}" r="4" fill="none" stroke="#8B949E" stroke-width="1.3"/>'
+        f'<text x="{w - 156}" y="{pad + 8}">personal projects</text></g>'
+    ]
     k = 0
     for r, (label, accent, items) in enumerate(STACK):
-        y = pad + r * row_h
+        y = pad + top + r * row_h
         parts.append(
             f'<g class="rise" style="animation-delay:{0.1 + r * 0.1:.2f}s">'
             f'<rect x="{pad}" y="{y + 12}" width="4" height="16" rx="2" fill="{accent}"/>'
@@ -438,7 +606,7 @@ def tech() -> str:
             f'fill="#F1F5F9">{esc(label)}</text></g>'
         )
         x = pad + label_w
-        for name, slug in items:
+        for name, slug, work in items:
             tw = 50 + len(name) * 6.9
             if slug and slug in ICON_DATA:
                 ic = ICON_DATA[slug]
@@ -454,8 +622,9 @@ def tech() -> str:
             parts.append(
                 f'<g class="rise" style="animation-delay:{delay:.2f}s">'
                 f'<rect x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="#161B22" '
-                f'stroke="#30363D"/>'
-                f'<rect class="wave" x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="{accent}" '
+                f'stroke="{"#2EA04366" if work else "#30363D"}"/>'
+                + (f'<circle cx="{x + tw - 8:.0f}" cy="{y + 8}" r="3" fill="#4ADE80"/>' if work else "")
+                + f'<rect class="wave" x="{x}" y="{y}" width="{tw:.0f}" height="{tile_h}" rx="12" fill="{accent}" '
                 f'style="animation-delay:{(r + k % 6) * 0.22:.2f}s"/>'
                 f'{glyph}<text x="{x + 40}" y="{y + 25}" font-family="{FONT}" font-size="13" fill="#E2E8F0">{esc(name)}</text></g>'
             )
@@ -472,7 +641,7 @@ def tech() -> str:
   </style>
   {surface(w, h)}
   {''.join(parts)}"""
-    return svg(w, h, "Tech stack. " + " ".join(f"{label}: {', '.join(n for n, _ in items)}." for label, _, items in STACK), body)
+    return svg(w, h, "Tech stack. " + " ".join(f"{label}: {', '.join(n + (' (work)' if wk else '') for n, _, wk in items)}." for label, _, items in STACK), body)
 
 
 # ---------------------------------------------------------------- projects (bento grid)
@@ -794,10 +963,13 @@ def footer() -> str:
 # ---------------------------------------------------------------- main
 
 def main() -> None:
-    ASSETS.mkdir(exist_ok=True)
+    (ASSETS / "architecture").mkdir(parents=True, exist_ok=True)
     builders = {"hero": hero, "connect": connect_button, "tech": tech, "projects": projects,
                 "certs": certs, "footer": footer,
-                "highlights": highlights, "exploring": exploring}
+                "highlights": highlights, "exploring": exploring, "email": email_button,
+                "architecture/order-integration-hub": arch_order_hub,
+                "architecture/ai-code-review-agent": arch_code_review,
+                "architecture/mysql-snowflake-pipeline": arch_pipeline}
     for name, build in builders.items():
         (ASSETS / f"{name}.svg").write_text(build(), encoding="utf-8", newline="\n")
     if "--static-only" in sys.argv:
