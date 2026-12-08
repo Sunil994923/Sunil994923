@@ -230,9 +230,9 @@ def hero() -> str:
   <text class="rise" x="{w / 2}" y="98" text-anchor="middle" font-family="{FONT}" font-size="50" font-weight="700"
         fill="#ffffff" letter-spacing="-.5">Sunil Kumar Thadapaneni</text>
   <text class="rise" style="animation-delay:.2s" x="{w / 2}" y="140" text-anchor="middle" font-family="{FONT}"
-        font-size="21" font-weight="600" fill="#ffffff" fill-opacity=".92">Software Engineer</text>
+        font-size="21" font-weight="600" fill="#ffffff" fill-opacity=".92">Software Engineer · Integration, Backend &amp; Data</text>
   {typed}"""
-    return svg(w, h, "Sunil Kumar Thadapaneni, Software Engineer", body)
+    return svg(w, h, "Sunil Kumar Thadapaneni, Software Engineer: integration, backend and data", body)
 
 
 # ---------------------------------------------------------------- buttons and certifications
@@ -292,6 +292,104 @@ def certs() -> str:
     return svg(w, ch, "Certifications: " + "; ".join(f"{c[0]} {c[2]}" for c in CERTS), body)
 
 
+# ---------------------------------------------------------------- proof in numbers
+
+# (number, label, evidence, accent): every figure comes from a repository or the résumé.
+HIGHLIGHTS = [
+    ("15+", "interfaces migrated", "webMethods → Camel, in production", "#818CF8"),
+    ("180+", "automated tests", "pytest, Playwright, Maestro, JUnit", "#22D3EE"),
+    ("31", "data-quality checks", "dbt tests on every pipeline build", "#38BDF8"),
+    ("10", "integration POCs", "REST, Kafka, AWS, Docker", "#F0ABFC"),
+]
+
+
+def highlights() -> str:
+    """A single stat strip: big number, label, and where the number comes from."""
+    w, h = 1000, 150
+    cw = w / len(HIGHLIGHTS)
+    cols = []
+    for i, (num, label, proof, accent) in enumerate(HIGHLIGHTS):
+        x = i * cw + 30
+        sep = (f'<rect x="{i * cw:.0f}" y="34" width="1" height="{h - 68}" fill="#30363D"/>' if i else "")
+        cols.append(
+            f'{sep}<g class="rise" style="animation-delay:{0.1 + i * 0.12:.2f}s">'
+            f'<text x="{x:.0f}" y="70" font-family="{FONT}" font-size="40" font-weight="800" fill="{accent}" '
+            f'letter-spacing="-1">{esc(num)}</text>'
+            f'<text x="{x:.0f}" y="98" font-family="{FONT}" font-size="15" font-weight="600" fill="#F0F6FC">{esc(label)}</text>'
+            f'<text x="{x:.0f}" y="120" font-family="{MONO}" font-size="10.5" fill="#8B949E">{esc(proof)}</text></g>'
+        )
+    body = f"""
+  <defs>{ACCENT_LINE}</defs>
+  <style>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+    {REDUCED}
+  </style>
+  {surface(w, h)}
+  {''.join(cols)}"""
+    return svg(w, h, "Proof in numbers: " + "; ".join(f"{n} {l} ({p})" for n, l, p, _ in HIGHLIGHTS), body)
+
+
+# ---------------------------------------------------------------- currently exploring (roadmap)
+
+STATUS = {"deepening": "#818CF8", "building": "#22D3EE", "learning": "#F0ABFC"}
+
+# (topic, detail, status): learning interests, not claims of expertise.
+EXPLORING = [
+    ("Advanced Apache Camel", "EIPs, error handling", "deepening"),
+    ("Event-driven Kafka", "retries, dead letters", "building"),
+    ("Snowflake & dbt", "CDC, modelling, quality", "building"),
+    ("AI integrations", "Claude API, MCP, RAG", "learning"),
+    ("Full-stack apps", "React, Next.js, TypeScript", "learning"),
+]
+
+
+def exploring() -> str:
+    """A roadmap track: a light travels along it past one stop per topic."""
+    w, h = 1000, 196
+    n = len(EXPLORING)
+    cw = (w - 40) / n
+    ty = 52
+    x0, x1 = 20 + cw / 2, 20 + cw * (n - .5)
+    stops = []
+    for i, (topic, detail, status) in enumerate(EXPLORING):
+        cx = 20 + cw * (i + .5)
+        col = STATUS[status]
+        pill_w = 16 + len(status) * 7
+        stops.append(
+            f'<g class="rise" style="animation-delay:{0.1 + i * 0.12:.2f}s">'
+            f'<circle cx="{cx:.0f}" cy="{ty}" r="9" fill="#0D1117" stroke="{col}" stroke-width="2"/>'
+            f'<circle cx="{cx:.0f}" cy="{ty}" r="3.5" fill="{col}"/>'
+            f'<text x="{cx:.0f}" y="{ty + 42}" text-anchor="middle" font-family="{FONT}" font-size="15" '
+            f'font-weight="700" fill="#F0F6FC">{esc(topic)}</text>'
+            f'<text x="{cx:.0f}" y="{ty + 64}" text-anchor="middle" font-family="{FONT}" font-size="12.5" '
+            f'fill="#8B949E">{esc(detail)}</text>'
+            f'<rect x="{cx - pill_w / 2:.0f}" y="{ty + 82}" width="{pill_w}" height="22" rx="11" fill="{col}" '
+            f'fill-opacity=".12" stroke="{col}" stroke-opacity=".5"/>'
+            f'<text x="{cx:.0f}" y="{ty + 97}" text-anchor="middle" font-family="{MONO}" font-size="11" '
+            f'fill="{col}">{esc(status)}</text></g>'
+        )
+    track = f"M{x0:.0f},{ty} H{x1:.0f}"
+    body = f"""
+  <defs>{ACCENT_LINE}
+    <radialGradient id="glow"><stop offset="0" stop-color="#E0F2FE"/><stop offset=".4" stop-color="#22D3EE" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>
+    .rise {{ animation: rise .7s cubic-bezier(.2,.8,.2,1) both; }}
+    .travel {{ animation: fade 1s .9s both; }}
+    @keyframes rise {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
+    @keyframes fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .travel {{ display: none; }} }}
+  </style>
+  {surface(w, h)}
+  <path d="{track}" stroke="#30363D" stroke-width="2"/>
+  <path d="{track}" stroke="url(#acc)" stroke-width="2" stroke-opacity=".7"/>
+  <g class="travel"><circle r="10" fill="url(#glow)"><animateMotion dur="9s" repeatCount="indefinite" path="{track}"/></circle></g>
+  {''.join(stops)}"""
+    return svg(w, h, "Currently exploring: " + "; ".join(f"{t} ({d}), {s}" for t, d, s in EXPLORING), body)
+
+
 # ---------------------------------------------------------------- tech stack
 
 ICON_DATA = json.loads((pathlib.Path(__file__).with_name("icons.json")).read_text(encoding="utf-8"))["icons"]
@@ -299,8 +397,9 @@ ICON_DATA = json.loads((pathlib.Path(__file__).with_name("icons.json")).read_tex
 STACK = [
     ("Integration", "#818CF8", [("Apache Camel", "apache"), ("Apache Kafka", "apachekafka"),
                                 ("webMethods", None), ("IBM API Gateway", None), ("REST APIs", None)]),
-    ("Backend", "#22D3EE", [("Python", "python"), ("FastAPI", "fastapi"), ("Java", "openjdk"),
-                            ("Spring Boot", "springboot"), ("TypeScript", "typescript"), ("PostgreSQL", "postgresql")]),
+    ("Backend & Web", "#22D3EE", [("Python", "python"), ("FastAPI", "fastapi"), ("Java", "openjdk"),
+                                  ("Spring Boot", "springboot"), ("TypeScript", "typescript"), ("React", "react"),
+                                  ("PostgreSQL", "postgresql")]),
     ("Testing", "#4ADE80", [("Playwright", None), ("Maestro", None), ("pytest", "pytest"), ("Hypothesis", None)]),
     ("Data", "#38BDF8", [("Snowflake", "snowflake"), ("dbt", None), ("Airbyte", "airbyte"), ("MySQL", "mysql"),
                          ("SQL", None)]),
@@ -373,7 +472,7 @@ def tech() -> str:
   </style>
   {surface(w, h)}
   {''.join(parts)}"""
-    return svg(w, h, "Tech stack: integration, backend, testing, data, cloud and AI", body)
+    return svg(w, h, "Tech stack. " + " ".join(f"{label}: {', '.join(n for n, _ in items)}." for label, _, items in STACK), body)
 
 
 # ---------------------------------------------------------------- projects (bento grid)
@@ -697,7 +796,8 @@ def footer() -> str:
 def main() -> None:
     ASSETS.mkdir(exist_ok=True)
     builders = {"hero": hero, "connect": connect_button, "tech": tech, "projects": projects,
-                "certs": certs, "footer": footer}
+                "certs": certs, "footer": footer,
+                "highlights": highlights, "exploring": exploring}
     for name, build in builders.items():
         (ASSETS / f"{name}.svg").write_text(build(), encoding="utf-8", newline="\n")
     if "--static-only" in sys.argv:
