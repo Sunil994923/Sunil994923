@@ -13,72 +13,98 @@
 
 <br />
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repos-heading.svg" /><img src="assets/light/repos-heading.svg" alt="Featured repositories" width="100%" /></picture>
-
-<p>
-  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/order-integration-hub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-order-integration-hub.svg" /><img src="assets/light/repo-order-integration-hub.svg" alt="order-integration-hub (Java)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/python-order-integration-platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-python-order-integration-platform.svg" /><img src="assets/light/repo-python-order-integration-platform.svg" alt="python-order-integration-platform (Python)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/ai-code-review-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-ai-code-review-agent.svg" /><img src="assets/light/repo-ai-code-review-agent.svg" alt="ai-code-review-agent (Python)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/snowflake-data-engineering/tree/main/mysql-snowflake-pipeline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-mysql-snowflake-pipeline.svg" /><img src="assets/light/repo-mysql-snowflake-pipeline.svg" alt="mysql-snowflake-pipeline (Python)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/integration-backend-pocs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-integration-backend-pocs.svg" /><img src="assets/light/repo-integration-backend-pocs.svg" alt="integration-backend-pocs (Python)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/integration-knowledge-base"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-integration-knowledge-base.svg" /><img src="assets/light/repo-integration-knowledge-base.svg" alt="integration-knowledge-base (Apache Camel)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/devops-cloud-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-devops-cloud-labs.svg" /><img src="assets/light/repo-devops-cloud-labs.svg" alt="devops-cloud-labs (Python)" width="49%" /></picture></a>
-  <a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/system-designs/startup-saas"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/repo-startup-saas.svg" /><img src="assets/light/repo-startup-saas.svg" alt="startup-saas (System design)" width="49%" /></picture></a>
-</p>
+<!-- projects:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects-heading.svg" /><img src="assets/light/projects-heading.svg" alt="Featured projects" width="100%" /></picture>
 
 <details>
-<summary><b>Architecture of selected projects</b></summary>
-<br />
-
-**`order-integration-hub`**
-
-```mermaid
-flowchart LR
-  C([Client]) -->|POST /orders| API[REST API<br/>validation]
-  API --> K[(orders.inbound<br/>Kafka)]
-  K --> CM{{Camel route<br/>idempotent · enrich}}
-  CM -->|express| E[(orders.express)]
-  CM -->|standard| S[(orders.standard)]
-  CM -.->|wire tap| R[(orders.review)]
-  CM -.->|retries exhausted| D[(orders.dlq)]
-```
-
-<sub>No duplicates (idempotent consumer) · no silent loss (retries, then `orders.dlq`) · full traceability (wire tap to `orders.review`)</sub>
-
-**`ai-code-review-agent`**
-
-```mermaid
-sequenceDiagram
-  autonumber
-  participant GH as GitHub PR
-  participant GA as GitHub Actions
-  participant AG as Review agent
-  participant CL as Claude API
-  GH->>GA: pull request opened
-  GA->>AG: run with the diff
-  AG->>CL: diff + review prompt
-  CL-->>AG: typed findings
-  AG->>AG: keep findings that match the diff
-  AG->>GH: line-level comments
-```
-
-<sub>Typed findings, not free text · every finding checked against the diff · comments land on the changed line</sub>
-
-**`mysql-snowflake-pipeline`**
-
-```mermaid
-flowchart LR
-  M[(MySQL)] -->|CDC| A[Airbyte]
-  A --> RAW[(Snowflake<br/>raw)]
-  RAW --> STG[dbt staging]
-  STG --> MART[(dbt marts)]
-  STG -.-> T{{31 dbt tests}}
-  MART -.-> T
-```
-
-<sub>Incremental (Airbyte CDC) · layered (dbt staging, then marts) · 31 data-quality checks on every build</sub>
-
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-order-integration-hub.svg" /><img src="assets/light/row-order-integration-hub.svg" alt="order-integration-hub" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/order-integration-hub"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: order-integration-hub on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/engineering-portfolio/blob/main/projects/order-integration-hub/README.md#architecture"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of order-integration-hub" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of order-integration-hub" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-order-integration-hub.svg" /><img src="assets/light/goal-order-integration-hub.svg" alt="Routes every customer order to the right fulfilment channel. Guarantees no order is lost or processed twice, even on failure. Flags high-value orders for review without slowing the main flow." width="577" /></picture>
 </details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-python-order-integration-platform.svg" /><img src="assets/light/row-python-order-integration-platform.svg" alt="python-order-integration-platform" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/python-order-integration-platform"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: python-order-integration-platform on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/engineering-portfolio/blob/main/projects/python-order-integration-platform/README.md#architecture-and-end-to-end-workflow"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of python-order-integration-platform" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of python-order-integration-platform" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-python-order-integration-platform.svg" /><img src="assets/light/goal-python-order-integration-platform.svg" alt="Converts web-shop orders into warehouse-ready requests. Processes them in the background and tracks each order&#x27;s status. Retries temporary failures and parks the rest for follow-up." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-ai-code-review-agent.svg" /><img src="assets/light/row-ai-code-review-agent.svg" alt="ai-code-review-agent" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/ai-code-review-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: ai-code-review-agent on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/engineering-portfolio/blob/main/projects/ai-code-review-agent/README.md#architecture"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of ai-code-review-agent" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of ai-code-review-agent" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-ai-code-review-agent.svg" /><img src="assets/light/goal-ai-code-review-agent.svg" alt="Gives every pull request a fast, consistent first review. Comments only on the lines that changed, so feedback is actionable. Frees reviewers to focus on design and business logic." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-mysql-snowflake-pipeline.svg" /><img src="assets/light/row-mysql-snowflake-pipeline.svg" alt="mysql-snowflake-pipeline" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/snowflake-data-engineering/tree/main/mysql-snowflake-pipeline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: mysql-snowflake-pipeline on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/snowflake-data-engineering/blob/main/mysql-snowflake-pipeline/README.md#architecture"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of mysql-snowflake-pipeline" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of mysql-snowflake-pipeline" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-mysql-snowflake-pipeline.svg" /><img src="assets/light/goal-mysql-snowflake-pipeline.svg" alt="Keeps an up-to-date copy of shop data in Snowflake for analytics. Shapes it into ready-to-use orders, customer and revenue tables. 31 automated checks stop bad data before it reaches reports." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-integration-backend-pocs.svg" /><img src="assets/light/row-integration-backend-pocs.svg" alt="integration-backend-pocs" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/projects/integration-backend-pocs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: integration-backend-pocs on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/engineering-portfolio/blob/main/projects/integration-backend-pocs/README.md#how-the-pocs-fit-together"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of integration-backend-pocs" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of integration-backend-pocs" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-integration-backend-pocs.svg" /><img src="assets/light/goal-integration-backend-pocs.svg" alt="Ten runnable projects built around one fictional retailer. Covers APIs, test automation, Kafka, AWS and data sync. Shows how each building block answers a real business need." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-integration-knowledge-base.svg" /><img src="assets/light/row-integration-knowledge-base.svg" alt="integration-knowledge-base" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/integration-knowledge-base"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: integration-knowledge-base on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/integration-knowledge-base/blob/main/camel/12-webmethods-migration/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of integration-knowledge-base" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of integration-knowledge-base" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-integration-knowledge-base.svg" /><img src="assets/light/goal-integration-knowledge-base.svg" alt="A practical, employer-neutral guide to Apache Camel and webMethods. Runnable examples for REST, Kafka, databases and error handling. Maps webMethods concepts to Camel to support platform migrations." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-devops-cloud-labs.svg" /><img src="assets/light/row-devops-cloud-labs.svg" alt="devops-cloud-labs" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/devops-cloud-labs"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: devops-cloud-labs on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/devops-cloud-labs/blob/main/devops-learning-series/04-cicd-poc/docs/01-architecture.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of devops-cloud-labs" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of devops-cloud-labs" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-devops-cloud-labs.svg" /><img src="assets/light/goal-devops-cloud-labs.svg" alt="Takes an application from a container to automated delivery. Docker, Jenkins and a 12-stage CI/CD pipeline with rollback. Applies the same skills to a secured, monitored Azure VM." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/row-startup-saas.svg" /><img src="assets/light/row-startup-saas.svg" alt="startup-saas" width="93%" /></picture></summary>
+<blockquote>
+<a href="https://github.com/Sunil994923/engineering-portfolio/tree/main/system-designs/startup-saas"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-codebase.svg" /><img src="assets/light/opt-codebase.svg" alt="Codebase: startup-saas on GitHub" width="577" /></picture></a><br />
+<a href="https://github.com/Sunil994923/engineering-portfolio/blob/main/system-designs/startup-saas/README.md#architecture-at-a-glance"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-architecture.svg" /><img src="assets/light/opt-architecture.svg" alt="Architecture of startup-saas" width="577" /></picture></a>
+<details>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/opt-goal.svg" /><img src="assets/light/opt-goal.svg" alt="Main goal of startup-saas" width="560" /></picture></summary>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/goal-startup-saas.svg" /><img src="assets/light/goal-startup-saas.svg" alt="Five start-up products designed end to end, ready to build. Billing, AI document search, e-commerce, support and analytics. Each has its architecture, security design and a setup guide." width="577" /></picture>
+</details>
+</blockquote>
+</details>
+<!-- projects:end -->
 
 <br />
 

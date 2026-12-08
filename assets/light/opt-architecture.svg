@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="577" height="56" viewBox="0 0 577 56" role="img" aria-label="Architecture: Diagram and design notes"><title>Architecture: Diagram and design notes</title><g transform="translate(17,0)">
+  <rect x=".75" y=".75" width="558.5" height="54.5" rx="11" fill="#F6F8FA" stroke="#D8DEE4" stroke-width="1.5"/>
+  <rect x="12.5" y="11.5" width="33" height="33" rx="9.2" fill="#4F46E5" fill-opacity=".10" stroke="#4F46E5" stroke-opacity=".32"/><g transform="translate(21.00,20.00) scale(0.6667)" fill="none" stroke="#4F46E5" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a2 2 0 0 1 2 2v7"/></g>
+  <text x="60" y="26" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1F2328">Architecture</text>
+  <text x="60" y="44" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" fill="#59636E">Diagram and design notes</text>
+  <text x="540" y="36" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" fill="#4F46E5">↗</text></g>
+</svg>

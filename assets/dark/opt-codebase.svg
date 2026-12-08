@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="577" height="56" viewBox="0 0 577 56" role="img" aria-label="Codebase: Browse the source on GitHub"><title>Codebase: Browse the source on GitHub</title><g transform="translate(17,0)">
+  <rect x=".75" y=".75" width="558.5" height="54.5" rx="11" fill="#1C232D" stroke="#30363D" stroke-width="1.5"/>
+  <rect x="12.5" y="11.5" width="33" height="33" rx="9.2" fill="#818CF8" fill-opacity=".10" stroke="#818CF8" stroke-opacity=".32"/><g transform="translate(21.00,20.00) scale(0.6667)" fill="none" stroke="#818CF8" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g>
+  <text x="60" y="26" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#E6EDF3">Codebase</text>
+  <text x="60" y="44" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8B949E">Browse the source on GitHub</text>
+  <text x="540" y="36" text-anchor="end" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Noto Sans', Helvetica, Arial, sans-serif" font-size="16" fill="#818CF8">↗</text></g>
+</svg>

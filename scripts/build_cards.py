@@ -7,7 +7,10 @@ cards follow the visitor's GitHub theme:
     assets/linkedin.svg             LinkedIn link tile (theme-neutral)
     assets/{light,dark}/email.svg   email link tile
     assets/{light,dark}/proof.svg   proof in numbers
-    assets/{light,dark}/repos-heading.svg, repo-<name>.svg   featured repository tiles
+    assets/{light,dark}/projects-heading.svg, row-<name>.svg, opt-*.svg, goal-<name>.svg
+                                    featured projects: name rows that open a Codebase /
+                                    Architecture / Main goal panel (README block between
+                                    <!-- projects:start --> and <!-- projects:end -->)
     assets/{light,dark}/tech.svg    tech stack (work vs personal)
     assets/{light,dark}/exploring.svg, glance.svg, certs.svg, cta.svg
 
@@ -300,36 +303,161 @@ def proof(t: dict) -> str:
     return svg(w, h, "Proof in numbers: " + "; ".join(f"{n}{p} {l} ({' '.join(s)})" for n, p, l, s in PROOF), body)
 
 
-# ---------------------------------------------------------------- featured repositories
+# ---------------------------------------------------------------- featured projects (expandable panels)
 
 GH = "https://github.com/Sunil994923/"
-# (tile name, repository, folder, main language, colour)
-REPOS = [
-    ("order-integration-hub", "engineering-portfolio", "projects/order-integration-hub", "Java", "#B07219"),
-    ("python-order-integration-platform", "engineering-portfolio", "projects/python-order-integration-platform", "Python", "#3572A5"),
-    ("ai-code-review-agent", "engineering-portfolio", "projects/ai-code-review-agent", "Python", "#3572A5"),
-    ("mysql-snowflake-pipeline", "snowflake-data-engineering", "mysql-snowflake-pipeline", "Python", "#3572A5"),
-    ("integration-backend-pocs", "engineering-portfolio", "projects/integration-backend-pocs", "Python", "#3572A5"),
-    ("integration-knowledge-base", "integration-knowledge-base", "", "Apache Camel", "#E9A13B"),
-    ("devops-cloud-labs", "devops-cloud-labs", "", "Python", "#3572A5"),
-    ("startup-saas", "engineering-portfolio", "system-designs/startup-saas", "System design", "#8250DF"),
+EP = GH + "engineering-portfolio/"
+
+# Each project: name, codebase link, architecture link, three-line business goal.
+# Links point at real folders and the architecture section of each project's own README.
+PROJECTS = [
+    {"name": "order-integration-hub",
+     "code": EP + "tree/main/projects/order-integration-hub",
+     "arch": EP + "blob/main/projects/order-integration-hub/README.md#architecture",
+     "goal": ["Routes every customer order to the right fulfilment channel.",
+              "Guarantees no order is lost or processed twice, even on failure.",
+              "Flags high-value orders for review without slowing the main flow."]},
+    {"name": "python-order-integration-platform",
+     "code": EP + "tree/main/projects/python-order-integration-platform",
+     "arch": EP + "blob/main/projects/python-order-integration-platform/README.md#architecture-and-end-to-end-workflow",
+     "goal": ["Converts web-shop orders into warehouse-ready requests.",
+              "Processes them in the background and tracks each order's status.",
+              "Retries temporary failures and parks the rest for follow-up."]},
+    {"name": "ai-code-review-agent",
+     "code": EP + "tree/main/projects/ai-code-review-agent",
+     "arch": EP + "blob/main/projects/ai-code-review-agent/README.md#architecture",
+     "goal": ["Gives every pull request a fast, consistent first review.",
+              "Comments only on the lines that changed, so feedback is actionable.",
+              "Frees reviewers to focus on design and business logic."]},
+    {"name": "mysql-snowflake-pipeline",
+     "code": GH + "snowflake-data-engineering/tree/main/mysql-snowflake-pipeline",
+     "arch": GH + "snowflake-data-engineering/blob/main/mysql-snowflake-pipeline/README.md#architecture",
+     "goal": ["Keeps an up-to-date copy of shop data in Snowflake for analytics.",
+              "Shapes it into ready-to-use orders, customer and revenue tables.",
+              "31 automated checks stop bad data before it reaches reports."]},
+    {"name": "integration-backend-pocs",
+     "code": EP + "tree/main/projects/integration-backend-pocs",
+     "arch": EP + "blob/main/projects/integration-backend-pocs/README.md#how-the-pocs-fit-together",
+     "goal": ["Ten runnable projects built around one fictional retailer.",
+              "Covers APIs, test automation, Kafka, AWS and data sync.",
+              "Shows how each building block answers a real business need."]},
+    {"name": "integration-knowledge-base",
+     "code": GH + "integration-knowledge-base",
+     "arch": GH + "integration-knowledge-base/blob/main/camel/12-webmethods-migration/README.md",
+     "goal": ["A practical, employer-neutral guide to Apache Camel and webMethods.",
+              "Runnable examples for REST, Kafka, databases and error handling.",
+              "Maps webMethods concepts to Camel to support platform migrations."]},
+    {"name": "devops-cloud-labs",
+     "code": GH + "devops-cloud-labs",
+     "arch": GH + "devops-cloud-labs/blob/main/devops-learning-series/04-cicd-poc/docs/01-architecture.md",
+     "goal": ["Takes an application from a container to automated delivery.",
+              "Docker, Jenkins and a 12-stage CI/CD pipeline with rollback.",
+              "Applies the same skills to a secured, monitored Azure VM."]},
+    {"name": "startup-saas",
+     "code": EP + "tree/main/system-designs/startup-saas",
+     "arch": EP + "blob/main/system-designs/startup-saas/README.md#architecture-at-a-glance",
+     "goal": ["Five start-up products designed end to end, ready to build.",
+              "Billing, AI document search, e-commerce, support and analytics.",
+              "Each has its architecture, security design and a setup guide."]},
 ]
 
+ROW_W, ROW_H, OPT_W, OPT_H = 960, 44, 560, 56
+MARKER = 17   # GitHub draws a disclosure marker before <summary>; link tiles get the same inset so all three options align
+CHEVRON = '<path d="m6 9 6 6 6-6"/>'
 
-def repos_heading(t: dict) -> str:
-    return svg(1000, 34, "Featured repositories", heading(t, "repo", "Featured repositories", "opens on GitHub"))
+
+def projects_heading(t: dict) -> str:
+    return svg(1000, 34, "Featured projects", heading(t, "repo", "Featured projects", "select a project to explore"))
 
 
-def repo_tile(t: dict, name: str, lang: str, colour: str) -> str:
-    w, h = 490, 66
+def project_row(t: dict, name: str) -> str:
+    """Collapsed state: the project name only, with an expand hint."""
+    w, h = ROW_W, ROW_H
     body = f"""
   <rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="12" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.5"/>
-  {icon_box(t, "repo", 15, 15, 36, 16)}
-  <text x="65" y="31" font-family="{MONO}" font-size="15" font-weight="700" fill="{t["a1"]}">{esc(name)}</text>
-  <circle cx="70" cy="46" r="4.5" fill="{colour}"/>
-  <text x="81" y="50.5" font-family="{FONT}" font-size="13" fill="{t["mut"]}">{esc(lang)}</text>
-  <text x="{w - 20}" y="39" text-anchor="end" font-family="{FONT}" font-size="17" fill="{t["mut"]}">→</text>"""
-    return svg(w, h, f"{name} ({lang})", body)
+  {icon_box(t, "repo", 9, 8, 28, 14)}
+  <text x="50" y="27.5" font-family="{MONO}" font-size="15.5" font-weight="700" fill="{t["a1"]}">{esc(name)}</text>
+  <text x="{w - 46}" y="27" text-anchor="end" font-family="{FONT}" font-size="12.5" fill="{t["mut"]}">Codebase · Architecture · Main goal</text>
+  <g transform="translate({w - 36},11) scale(.9167)" fill="none" stroke="{t["mut"]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{CHEVRON}</g>"""
+    return svg(w, h, f"{name}: select to see Codebase, Architecture and Main goal", body)
+
+
+OPTIONS = {
+    "codebase": ('<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>', "Codebase", "Browse the source on GitHub", "↗"),
+    "architecture": ('<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/>'
+                     '<path d="M9 6h4a2 2 0 0 1 2 2v7"/>', "Architecture", "Diagram and design notes", "↗"),
+    "goal": ('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+             "Main goal", "What it solves, in three lines", "⌄"),
+}
+
+
+ICONS.update({f"opt-{k}": v[0] for k, v in OPTIONS.items()})
+
+
+def option_tile(t: dict, key: str) -> str:
+    path, title, sub, mark = OPTIONS[key]
+    inset = 0 if key == "goal" else MARKER
+    w, h = OPT_W, OPT_H
+    body = f"""<g transform="translate({inset},0)">
+  <rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="11" fill="{t["soft"]}" stroke="{t["line"]}" stroke-width="1.5"/>
+  {icon_box(t, "opt-" + key, 12, 11, 34, 16)}
+  <text x="60" y="26" font-family="{FONT}" font-size="15" font-weight="700" fill="{t["fg"]}">{title}</text>
+  <text x="60" y="44" font-family="{FONT}" font-size="12.5" fill="{t["mut"]}">{sub}</text>
+  <text x="{w - 20}" y="{36 if mark == '↗' else 33}" text-anchor="end" font-family="{FONT}" font-size="{16 if mark == '↗' else 20}" fill="{t["a1"]}">{mark}</text></g>"""
+    return svg(w + inset, h, f"{title}: {sub}", body)
+
+
+def goal_card(t: dict, lines: list[str]) -> str:
+    w, h = OPT_W, 30 + 24 * len(lines) + 12
+    inset = MARKER
+    rows = "".join(
+        f'<circle cx="26" cy="{34 + i * 24}" r="3.5" fill="{t[("a1", "a2", "a3")[i % 3]]}"/>'
+        f'<text x="40" y="{39 + i * 24}" font-family="{FONT}" font-size="14" fill="{t["fg"]}">{esc(s)}</text>'
+        for i, s in enumerate(lines))
+    body = f"""
+  <g transform="translate({inset},0)">
+  <rect x=".75" y=".75" width="{w - 1.5}" height="{h - 1.5}" rx="11" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.5"/>
+  <rect x="0" y="10" width="3.5" height="{h - 20}" rx="1.75" fill="{t["a1"]}"/>
+  {rows}</g>"""
+    return svg(w + inset, h, " ".join(lines), body)
+
+
+def _picture(name: str, alt: str, attrs: str) -> str:
+    return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/{name}.svg" />'
+            f'<img src="assets/light/{name}.svg" alt="{esc(alt)}" {attrs} /></picture>')
+
+
+def projects_markdown() -> str:
+    """The README block for the projects: collapsed rows that open a three-option panel."""
+    out = [_picture("projects-heading", "Featured projects", 'width="100%"'), ""]
+    for p in PROJECTS:
+        n = p["name"]
+        out += [
+            "<details>",
+            f'<summary>{_picture("row-" + n, n, f"width=\"{ROW_W * 100 // 1000 - 3}%\"")}</summary>',
+            "<blockquote>",
+            f'<a href="{p["code"]}">{_picture("opt-codebase", f"Codebase: {n} on GitHub", f'width="{OPT_W + MARKER}"')}</a><br />',
+            f'<a href="{p["arch"]}">{_picture("opt-architecture", f"Architecture of {n}", f'width="{OPT_W + MARKER}"')}</a>',
+            "<details>",
+            f'<summary>{_picture("opt-goal", f"Main goal of {n}", "width=\"" + str(OPT_W) + "\"")}</summary>',
+            _picture("goal-" + n, " ".join(p["goal"]), f'width="{OPT_W + MARKER}"'),
+            "</details>",
+            "</blockquote>",
+            "</details>",
+        ]
+    return "\n".join(out)
+
+
+def update_readme() -> None:
+    readme = ROOT / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    start, end = "<!-- projects:start -->", "<!-- projects:end -->"
+    if start not in text:
+        print("README has no projects markers; block not written")
+        return
+    head, rest = text.split(start, 1)
+    tail = rest.split(end, 1)[1]
+    readme.write_text(f"{head}{start}\n{projects_markdown()}\n{end}{tail}", encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------- tech stack
@@ -520,14 +648,18 @@ def main() -> None:
     for key, t in THEMES.items():
         write(f"{key}/email.svg", email_tile(t))
         write(f"{key}/proof.svg", proof(t))
-        write(f"{key}/repos-heading.svg", repos_heading(t))
-        for name, _repo, _path, lang, colour in REPOS:
-            write(f"{key}/repo-{name}.svg", repo_tile(t, name, lang, colour))
+        write(f"{key}/projects-heading.svg", projects_heading(t))
+        for opt in OPTIONS:
+            write(f"{key}/opt-{opt}.svg", option_tile(t, opt))
+        for p in PROJECTS:
+            write(f"{key}/row-{p['name']}.svg", project_row(t, p["name"]))
+            write(f"{key}/goal-{p['name']}.svg", goal_card(t, p["goal"]))
         write(f"{key}/tech.svg", tech(t))
         write(f"{key}/exploring.svg", exploring(t))
         write(f"{key}/glance.svg", glance(t, d))
         write(f"{key}/certs.svg", certs(t))
         write(f"{key}/cta.svg", cta(t))
+    update_readme()
     print(f"repos={d['repos']} commits={d['commits']} commits_year={d['commits_year']} "
           f"languages={len(d['languages'])}")
 
