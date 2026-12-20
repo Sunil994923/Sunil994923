@@ -81,7 +81,7 @@ def graphql(query: str, variables: dict | None = None) -> dict:
 
 
 def collect() -> dict:
-    """Totals for the PUBLIC, non-fork repositories, so the card only shows what a visitor can check."""
+    """Totals for the PUBLIC, non-fork, non-archived repositories, so the card only shows what a visitor can check."""
     year_start = f"{dt.date.today().year}-01-01T00:00:00Z"
     data = graphql(
         """
@@ -90,6 +90,7 @@ def collect() -> dict:
             repositories(ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, first: 100) {
               totalCount
               nodes {
+                isArchived
                 languages(first: 30, orderBy: {field: SIZE, direction: DESC}) {
                   edges { size node { name color } }
                 }
@@ -107,14 +108,15 @@ def collect() -> dict:
     repos = data["repositories"]
     langs: dict[str, list] = {}
     commits = commits_year = 0
-    for repo in repos["nodes"]:
+    active = [r for r in repos["nodes"] if not r["isArchived"]]
+    for repo in active:
         for edge in repo["languages"]["edges"]:
             entry = langs.setdefault(edge["node"]["name"], [0, edge["node"]["color"] or "#94A3B8"])
             entry[0] += edge["size"]
         target = (repo["defaultBranchRef"] or {}).get("target") or {}
         commits += target.get("all", {}).get("totalCount", 0)
         commits_year += target.get("year", {}).get("totalCount", 0)
-    result = {"repos": repos["totalCount"], "commits": commits, "commits_year": commits_year,
+    result = {"repos": len(active), "commits": commits, "commits_year": commits_year,
               "year": dt.date.today().year, "languages": langs, "updated": dt.date.today().isoformat()}
     CACHE.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     return result
